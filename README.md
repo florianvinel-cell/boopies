@@ -32,7 +32,7 @@ Puis ouvre http://localhost:8000 dans ton navigateur.
 - `index.html` : la page, et l'enregistrement du mode hors ligne.
 - `style.css` : l'habillage (tissu, étiquettes cousues).
 - `js/` : le jeu. `core.js` (boucle, écran, saisie), `boopie.js` (dessin et aimant), `games/` (les trois jeux), et le reste.
-- `js/music.js` : la petite valse de fond, composée pour le jeu et jouée en direct, sans fichier audio.
+- `js/music.js` et `musique/boite-a-musique.mp3` : la musique, « Cute tune », tirée de [4 Music Box Tracks](https://opengameart.org/node/136996) par Aureolus_Omicron (CC0). Les clacs chantent dans l'accord qui joue.
 - `fonts/` : la police Grandstander.
 - `vendor/` : le moteur Kontra.js.
 - `icones/` : les icônes de l'app.

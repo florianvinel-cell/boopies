@@ -49,7 +49,7 @@
   }
   S.clac = function (far) {
     [0, .018].forEach(function (at, i) { noise(at, .022, i ? .6 : .9, i ? 2300 : 3200, 1.4); tone('triangle', i ? 900 : 1250, 500, at, .001, .03, .35); });
-    if (ac && !S.muted) B.music.pluck(ac, out, B.music.note(far), ac.currentTime + .02, .34, .9); /* in tune with the waltz */
+    if (ac && !S.muted) B.music.pluck(ac, out, B.music.note(far), ac.currentTime + .02, .34, .9); /* in tune with the music */
     if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) { try { navigator.vibrate(12); } catch (e) { /* ignore */ } }
   };
   S.pop = function () { tone('sine', 190, 520, 0, .004, .08, .4); noise(0, .02, .25, 1500, 1); };
@@ -75,5 +75,5 @@
   S.munch = function () { [0, .09, .19].forEach(function (at) { noise(at, .05, .4, 900 + Math.random() * 500, 1.2); }); tone('sine', 330, 392, .22, .01, .15, .14); };
   S.beurk = function () { tone('triangle', 230, 160, 0, .02, .16, .2); tone('triangle', 215, 140, .12, .02, .14, .14); };
   S.tick = function () { noise(0, .018, .35, 4200, 3); };
-  S.win = function () { [523.3, 659.3, 784, 1046.5].forEach(function (f, i) { tone('sine', f, f, i * .11, .01, .5, .22); }); };
+  S.win = function () { [587.3, 740, 880, 1174.7].forEach(function (f, i) { tone('sine', f, f, i * .11, .01, .5, .22); }); };
 })();

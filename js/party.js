@@ -1,4 +1,4 @@
-/* Every 50 clacs in Clac !: the pair dances for four beats of the waltz, with tiny voices in tune.
+/* Every 50 clacs in Clac !: the pair dances for four beats of the music (eight for the hug), with tiny voices in tune.
    Never blocks the game: it only changes how the pair is drawn, and fades away as soon as it is touched. */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
       } },
     { name: 'pirouette', voice: [[0, 0], [.5, 1], [1.5, 0], [2.5, 1], [3.5, 0], [3.5, 1]], turn: true,
       pose: function (o, i, k, r) { o.y -= hop(k / 4) * r * .35; } },
-    { name: 'câlin', voice: [[0, 0, 'mmm'], [.25, 1, 'mmm'], [2.5, 0], [3, 1]],
+    { name: 'câlin', slow: 2, voice: [[0, 0, 'mmm'], [.25, 1, 'mmm'], [2.5, 0], [3, 1]],
       pose: function (o, i, k, r) {
         var h = Math.min(1, hop(k / 4) * 1.6), s = i ? 1 : -1;
         o.x -= s * h * r * .07; o.rot -= s * h * .1 - Math.sin(k * PI) * .06 * h; o.sx *= 1 - h * .05; o.sy *= 1 + h * .035;
@@ -36,7 +36,8 @@
       if (wait) { /* as soon as they are together and nobody holds them */
         if (!pair.joined || B.held()) { k = -.6; return; }
         if ((k += dt) < 0) return;
-        wait = false; P.on = true; leaving = false; k = 0; amp = 1; said = 0; hearts = 0; beat = 60 / B.music.state().bpm;
+        wait = false; P.on = true; leaving = false; amp = 1; said = 0; hearts = 0;
+        beat = 60 / B.music.state().bpm * (D.slow || 1); k = -B.music.toBeat() / beat; /* starts right on the beat */
       }
       if (!P.on) return;
       if (!pair.joined) leaving = true;
