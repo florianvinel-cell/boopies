@@ -1,4 +1,4 @@
-/* Every clac on the home page: a small reaction of less than a second, at once (SMALL). Every 50 clacs in Clac !: the pair dances for four beats of the music (eight for the hug), with tiny voices in tune.
+/* Every clac on the home page: a small reaction of less than a second, at once (SMALL). In Clac !, the same every 10 clacs, and every 50 the pair dances for four beats of the music (eight for the hug), with tiny voices in tune.
    Never blocks the game: it only changes how the pair is drawn, and fades away as soon as it is touched. */
 (function () {
   'use strict';
@@ -42,15 +42,19 @@
     { name: 'tour de manège', len: 2.4, hearts: 3, voice: [[0, 1], [1.2, 0]], turn: 2.2,
       pose: function (o, i, k, r) { o.y -= hop(k / 2.2) * r * .2; } }
   ];
-  B.party = function (pair, small) {
-    var LIST = small ? SMALL : DANCES, PAUSE = small ? -.05 : -.6, QUICK = .4 /* seconds per beat of the small ones: they do not wait for the music */;
+  B.party = function (pair) {
+    var small = false, PAUSE = -.25, QUICK = .4 /* seconds per beat of the small ones: they do not wait for the music */;
     var P = { on: false }, D = null, wait = false, k = 0, amp = 0, beat = .7, said = 0, hearts = 0, leaving = false, mute = false;
     function heart() {
       var r = pair.r, x = (pair.a.x + pair.b.x) / 2, y = (pair.a.y + pair.b.y) / 2 - r * .7;
       pair.hearts.push({ x: x + (Math.random() - .5) * r, y: y, vx: (Math.random() - .5) * r * 1.6, vy: -r * (1.3 + Math.random()), t: 0, s: r * (.08 + Math.random() * .08) });
     }
-    P.start = function (n, silent) { mute = !!silent; D = LIST[n % LIST.length]; wait = true; P.on = false; k = PAUSE; };
-    P.stop = function () { if (P.on) leaving = true; };
+    /* the n-th big dance */
+    P.start = function (n) { small = false; PAUSE = -.25; go(DANCES, n, false); };
+    /* the n-th small reaction; a big dance still waiting for the fingers to leave comes first */
+    P.react = function (n, silent) { if (wait && !small) return; small = true; PAUSE = -.05; go(SMALL, n, silent); };
+    function go(LIST, n, silent) { mute = !!silent; D = LIST[n % LIST.length]; wait = true; P.on = false; k = PAUSE; }
+    P.stop = function () { if (P.on && !small) leaving = true; };
     P.update = function (dt) {
       if (wait) { /* as soon as they are together and nobody holds them */
         if (!pair.joined || (!small && B.held())) { k = PAUSE; return; }

@@ -32,12 +32,12 @@
         r: radius(), bounds: bounds,
         onClac: function (x, y, d) {
           B.sound.clac(Math.min(1, d / (pair.r * 6)));
-          clacs++; party.start(clacs - 1, clacs % VOICE !== 0); /* a reaction each time, their voices only now and then */
+          clacs++; party.react(clacs - 1, clacs % VOICE !== 0); /* a reaction each time, their voices only now and then */
         },
         onPop: function () { B.sound.pop(); },
         onTap: function () { B.sound.squeak(); }
       });
-      party = B.party(pair, true);
+      party = B.party(pair);
       var s = rect(); pair.place(s.left + s.width / 2, s.top + s.height / 2);
       B.tuto.hint(function () {
         var o = pair.a, f = { x: o.x, y: o.y };

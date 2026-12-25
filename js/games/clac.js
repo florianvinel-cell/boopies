@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var B = window.B;
-  var COLORS = ['red', 'green', 'mustard', 'night'], FULL = 40, PARTY = 50;
+  var COLORS = ['red', 'green', 'mustard', 'night'], FULL = 40, PARTY = 50, REACT = 10;
   var TYPES = ['heart', 'star', 'flower', 'leaf', 'paw'];
   var THREADS = {
     red: ['#F6EADB', '#F2B431', '#F6A6B2', '#8FD6B0', '#8CC8F0', '#C9A7EB'],
@@ -69,6 +69,7 @@
   function embroider(x, y, dist) {
     data.total++;
     if (data.total % PARTY === 0) { party.start(data.total / PARTY - 1); counter.classList.remove('fete'); void counter.offsetWidth; counter.classList.add('fete'); }
+    else if (data.total % REACT === 0) party.react(data.total / REACT - Math.floor(data.total / PARTY) - 1);
     while (data.motifs.length >= FULL) unpick();
     var far = Math.min(1, dist / (pair.r * 6)), min = Math.min(B.w, B.h);
     var size = B.clamp(min * (.036 + far * .034), 11, 36);
