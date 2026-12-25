@@ -1,4 +1,4 @@
-/* The fifteen other Boopies: data, species drawing and their foods.
+/* The fifteen friends to unlock (their partners are in js/duos.js, made from the same patterns): data, species drawing and their foods.
    Same pattern as the hamsters (js/boopie.js): egg body, two arms, two feet, bead eyes, cord loop, seams, pile, pink patches.
    Units: half height 1, egg half width .8. Tails go to the right, so that in a joined pair they never cover a face. */
 (function () {
@@ -86,7 +86,7 @@
   function pointed(c, L, s, w, h, col, inner, tip) {
     c.save(); c.translate(s * .47, -.76); c.rotate(s * .5);
     var out = shape([[-w, .08], [-w * .85, -h * .55, -.02, -h], [w * .85, -h * .55, w, .08]]);
-    felt(c, out, col, { shadow: false, x: 0, y: -h / 2, r: h, n: 140, stitch: L.rimEar || 'rgba(70,30,20,.4)', w: L.rimEar ? .022 : .014 });
+    felt(c, out, L.earCol || col, { shadow: false, x: 0, y: -h / 2, r: h, n: 140, stitch: L.rimEar || 'rgba(70,30,20,.4)', w: L.rimEar ? .022 : .014 });
     if (tip) { c.save(); out(c); c.clip(); c.fillStyle = tip; c.fillRect(-w, -h - .05, w * 2, h * .46); c.restore(); }
     if (inner) felt(c, shape([[-w * .55, .05], [-w * .45, -h * .42, 0, -h * .66], [w * .45, -h * .42, w * .55, .05]]), inner, { shadow: false, r: h / 2, y: -h / 3, n: 50 });
     c.restore();
@@ -337,16 +337,16 @@
         thread(c, line([[.55, .72], [1.05, .86, 1.12, .4, .9, .28], [.72, .18, .82, -.04, 1.0, .04]]), '#B9767F', .014, [.035, .045]);
       },
       ears: function (c, rand, L) { roundEars(c, L, rand, .62, -.83, .35, '#F1AEB4'); },
-      mark: function (c) { ell(c, 0, .5, .5, .55); fill(c, '#E9E5EC'); },
+      mark: function (c, rand, L) { ell(c, 0, .5, .5, .55); fill(c, L.belly || '#E9E5EC'); },
       face: muzzle({ whiskers: '#6E6774' }), faceBox: WIDE },
     /* cat */
     { id: 'reglisse', name: 'Réglisse', animal: 'chat', seed: 83, base: '#38333E', fur: ['#5E5868', '#1E1B22'], shade: '10,5,20', arm: '#423C49', gloss: .2, rim: '#A79DB5', rimEar: '#B9AFC6', hair: '#4A4452', food: F.fish, box: { x: -1.1, y: -1.3, w: 2.45, h: 2.45 },
-      behind: function (c) {
+      behind: function (c, rand, L) {
         var d = [[.5, .75], [1.12, .9, 1.16, .2, .92, -.1]];
-        tube(c, d, .19, '#38333E', '#A79DB5');
+        tube(c, d, .19, L.tail || '#38333E', L.rim);
       },
       ears: function (c, rand, L) { [-1, 1].forEach(function (s) { pointed(c, L, s, .25, .5, L.base, '#E89BA6'); }); },
-      mark: function (c) { shape([[0, -.56], [.14, -.34, .42, -.1, .42, .36], [.42, .8, .2, .92, 0, .92], [-.2, .92, -.42, .8, -.42, .36], [-.42, -.1, -.14, -.34, 0, -.56]])(c); fill(c, '#F3EFF2'); },
+      mark: function (c, rand, L) { shape([[0, -.56], [.14, -.34, .42, -.1, .42, .36], [.42, .8, .2, .92, 0, .92], [-.2, .92, -.42, .8, -.42, .36], [-.42, -.1, -.14, -.34, 0, -.56]])(c); fill(c, L.belly || '#F3EFF2'); },
       eyes: { x: .39, y: -.535, sock: -.532, r: .072, big: .09, line: '#E5E062', iris: '#C6D13F' },
       face: muzzle({ whiskers: '#F4F0F8' }), faceBox: WIDE },
     /* rabbit */
@@ -354,20 +354,20 @@
       ears: function (c, rand, L) {
         function ear(path, inner) {
           felt(c, path, L.base, { shadow: false, x: 0, y: -1.2, r: .6, n: 200, stitch: 'rgba(160,80,100,.5)' });
-          felt(c, inner, '#F4A9B8', { shadow: false, y: -1.2, r: .5, n: 80 });
+          felt(c, inner, L.inner || '#F4A9B8', { shadow: false, y: -1.2, r: .5, n: 80 });
         }
         ear(shape([[-.52, -.66], [-.74, -1.15, -.66, -1.68, -.42, -1.69], [-.18, -1.7, -.12, -1.2, -.14, -.82]]), shape([[-.42, -.86], [-.58, -1.2, -.54, -1.55, -.41, -1.56], [-.27, -1.56, -.25, -1.2, -.27, -.9]]));
         ear(shape([[.13, -.84], [.1, -1.15, .2, -1.5, .43, -1.5], [.63, -1.5, .66, -1.1, .56, -.66]]), shape([[.27, -.9], [.25, -1.15, .3, -1.36, .42, -1.36], [.52, -1.34, .5, -1.05, .44, -.86]]));
         /* the folded tip */
-        felt(c, shape([[.27, -1.42], [.36, -1.6, .66, -1.52, .86, -1.3], [1.04, -1.08, 1.0, -.86, .86, -.88], [.7, -.92, .56, -1.14, .5, -1.22], [.42, -1.34, .34, -1.36, .27, -1.42]]), '#F6D5DA', { x: .65, y: -1.2, r: .4, n: 120, stitch: 'rgba(160,80,100,.55)' });
+        felt(c, shape([[.27, -1.42], [.36, -1.6, .66, -1.52, .86, -1.3], [1.04, -1.08, 1.0, -.86, .86, -.88], [.7, -.92, .56, -1.14, .5, -1.22], [.42, -1.34, .34, -1.36, .27, -1.42]]), L.fold || '#F6D5DA', { x: .65, y: -1.2, r: .4, n: 120, stitch: 'rgba(160,80,100,.55)' });
       },
       face: muzzle({ whiskers: '#C99AA4' }), faceBox: WIDE, extra: teeth },
     /* dog */
     { id: 'biscotte', name: 'Biscotte', animal: 'chien', seed: 101, base: '#DDB886', fur: ['#F6DFBA', '#B68D58'], shade: '110,65,25', arm: '#E3C293', food: F.bone, feet: '#F3DEBE', toes: '#A87945',
-      mark: function (c) { ell(c, .41, -.54, .25, .27, -.3); fill(c, '#8E5A34'); ell(c, 0, .55, .46, .52); fill(c, '#F3E2C4'); },
-      top: function (c, rand) {
+      mark: function (c, rand, L) { ell(c, .41, -.54, .25, .27, -.3); fill(c, L.flap || '#8E5A34'); ell(c, 0, .55, .46, .52); fill(c, L.belly || '#F3E2C4'); },
+      top: function (c, rand, L) {
         [-1, 1].forEach(function (s) {
-          felt(c, shape([[.3, -.95], [.6, -1.12, .9, -.86, .97, -.45], [1.04, -.1, .92, .06, .77, -.02], [.6, -.14, .66, -.4, .55, -.6], [.48, -.74, .34, -.8, .3, -.95]], s), '#8E5A34', { x: s * .7, y: -.5, r: .55, n: 260, seed: 40 + s });
+          felt(c, shape([[.3, -.95], [.6, -1.12, .9, -.86, .97, -.45], [1.04, -.1, .92, .06, .77, -.02], [.6, -.14, .66, -.4, .55, -.6], [.48, -.74, .34, -.8, .3, -.95]], s), L.flap || '#8E5A34', { x: s * .7, y: -.5, r: .55, n: 260, seed: 40 + s });
         });
       },
       eyes: { x: .37, y: -.53, sock: -.527, r: .062, big: .08, line: '#1C1210', ring: '#FBF1DF' },
@@ -376,10 +376,10 @@
     { id: 'meringue', name: 'Meringue', animal: 'licorne', seed: 103, base: '#FBF3E2', fur: ['#FFFFFF', '#E8D6B6'], shade: '165,120,80', arm: '#FDF7EA', hair: '#FCF5E8', food: F.starBiscuit,  feet: '#F7C9D8', toes: '#C77F9A', loopX: -.34, loopY: .04,
       box: { x: -1.15, y: -1.65, w: 2.3, h: 2.8 },
       ears: function (c, rand, L) { [-1, 1].forEach(function (s) { pointed(c, L, s, .17, .42, L.base, '#F6B3C4'); }); },
-      top: function (c, rand) {
+      top: function (c, rand, L) {
         /* wool mane: thick twisted strands sweeping down the left side, curled at the tips, and a forelock */
         c.save(); c.scale(-1, 1); /* on the outer side, so a neighbour's face stays clear */
-        var cols = ['#F7A8C4', '#C3A4EA', '#8ED9BC'], shade = ['#CE6F93', '#8F6CC2', '#4FA687'];
+        var cols = L.mane || ['#F7A8C4', '#C3A4EA', '#8ED9BC'], shade = L.maneShade || ['#CE6F93', '#8F6CC2', '#4FA687'];
         [[.1, -1.0, -.6, -1.16, -1.02, -.62, -.86, -.34, -.76, -.18], [.05, -1.0, -.5, -1.08, -.94, -.5, -.9, -.06, -.88, .12],
           [-.02, -.99, -.52, -.98, -.8, -.52, -.82, .18, -.84, .36], [-.05, -.97, -.42, -.94, -.66, -.66, -.7, -.3, -.88, -.3],
           [.06, -1.01, -.3, -1.15, -.74, -.96, -.82, -.66, -.98, -.66], [.1, -1.02, -.1, -.9, -.3, -.94, -.34, -.74, -.22, -.68]].forEach(function (d, i) {
@@ -389,7 +389,7 @@
         });
         c.restore();
         var horn = shape([[-.02, -1.03], [.1, -1.3, .17, -1.6], [.2, -1.3, .26, -1.0], [.12, -.94, -.02, -1.03]]);
-        felt(c, horn, '#F2BC35', { x: .13, y: -1.25, r: .35, n: 60, stitch: '#9A6A08', w: .02 });
+        felt(c, horn, L.horn || '#F2BC35', { x: .13, y: -1.25, r: .35, n: 60, stitch: '#9A6A08', w: .02 });
         [[-1.13, .1], [-1.25, .08], [-1.37, .055], [-1.47, .03]].forEach(function (s, i) {
           thread(c, line([[.13 - s[1] + i * .012, s[0] + .03], [.14 + i * .01, s[0], .13 + s[1] + i * .006, s[0] - .05]]), '#FFF0B0', .022);
         });
@@ -397,28 +397,29 @@
       face: muzzle({}) },
     /* squirrel */
     { id: 'noisette', name: 'Noisette', animal: 'écureuil', seed: 107, base: '#B4522A', fur: ['#E08A55', '#86351A'], shade: '80,25,5', arm: '#BE5C31', food: F.hazelnut, feet: '#F2D4B0', toes: '#A8633C', box: { x: -1.1, y: -1.65, w: 2.45, h: 2.8 },
-      behind: function (c, rand) {
+      behind: function (c, rand, L) {
+        var T = L.tail || ['#C8622F', '#7E3015', '#F2A86C', '#8A3817', 'rgba(246,196,146,.55)'];
         var up = [[.4, .7], [1.25, .85, 1.02, -.3, .9, -.85]], curl = [[.9, -.85], [.75, -1.55, 1.45, -1.55, 1.04, -1.0]];
-        tube(c, up, .46, '#C8622F', '#7E3015'); tube(c, curl, .34, '#C8622F', '#7E3015');
-        fur(c, rand, up, .46, ['#F2A86C', '#8A3817'], 420); fur(c, rand, curl, .34, ['#F2A86C', '#8A3817'], 200);
-        thread(c, line([[.55, .55], [1.0, .35, .92, -.45, .9, -.85], [.85, -1.2, 1.1, -1.35, 1.14, -1.14]]), 'rgba(246,196,146,.55)', .13);
+        tube(c, up, .46, T[0], T[1]); tube(c, curl, .34, T[0], T[1]);
+        fur(c, rand, up, .46, [T[2], T[3]], 420); fur(c, rand, curl, .34, [T[2], T[3]], 200);
+        thread(c, line([[.55, .55], [1.0, .35, .92, -.45, .9, -.85], [.85, -1.2, 1.1, -1.35, 1.14, -1.14]]), T[4], .13);
       },
       ears: function (c, rand, L) {
         [-1, 1].forEach(function (s) {
-          [-.1, 0, .1].forEach(function (d) { thread(c, line([[s * .62, -1.04], [s * (.7 + d * .4), -1.2, s * (.74 + d), -1.34 + Math.abs(d)]]), '#6E2A12', .045); });
+          [-.1, 0, .1].forEach(function (d) { thread(c, line([[s * .62, -1.04], [s * (.7 + d * .4), -1.2, s * (.74 + d), -1.34 + Math.abs(d)]]), L.tuft || '#6E2A12', .045); });
           pointed(c, L, s, .2, .44, L.base, '#F2B49A');
         });
       },
-      mark: function (c) { ell(c, 0, .42, .48, .62); fill(c, '#F7E3C3'); },
+      mark: function (c, rand, L) { ell(c, 0, .42, .48, .62); fill(c, L.belly || '#F7E3C3'); },
       face: muzzle({ rx: .28, noseCol: '#8E4A35' }), extra: teeth },
     /* fox */
     { id: 'paprika', name: 'Paprika', animal: 'renard', seed: 109, base: '#F0761A', fur: ['#FFA64D', '#C25405'], shade: '120,40,0', arm: '#F58224', food: F.grapes, feet: '#5A2E20', toes: '#2E140C', box: { x: -1.1, y: -1.3, w: 2.45, h: 2.45 },
-      behind: function (c, rand) {
+      behind: function (c, rand, L) {
         var tail = shape([[.45, .55], [.8, .5, .9, .2, .92, -.18], [.94, -.4, 1.05, -.45, 1.08, -.4], [1.32, -.1, 1.36, .5, 1.0, .82], [.8, .96, .55, .9, .45, .55]]);
-        felt(c, tail, '#EF7418', { x: .9, y: .2, r: .65, n: 260 });
+        felt(c, tail, L.tail || '#EF7418', { x: .9, y: .2, r: .65, n: 260 });
         c.save(); tail(c); c.clip(); shape([[.7, -.6], [1.4, -.6], [1.4, .12], [1.22, .0, 1.14, .16], [1.04, .0, .96, .14], [.86, .0, .7, .1]])(c); fill(c, '#FFF6EA'); c.restore();
       },
-      ears: function (c, rand, L) { [-1, 1].forEach(function (s) { pointed(c, L, s, .29, .57, L.base, '#FBE3D0', '#46201A'); }); },
+      ears: function (c, rand, L) { [-1, 1].forEach(function (s) { pointed(c, L, s, .29, .57, L.base, '#FBE3D0', L.tip || '#46201A'); }); },
       mark: function (c) {
         [-1, 1].forEach(function (s) { shape([[.02, -.34], [.2, -.44, .45, -.4, .9, -.62], [.9, .02], [.5, .0, .2, -.1, .02, -.34]], s)(c); fill(c, '#FFF6EA'); });
         ell(c, 0, .5, .46, .58); fill(c, '#FFF6EA');
@@ -426,23 +427,24 @@
       face: muzzle({ rx: .24, ry: .17, noseCol: '#3A1D18', nose: [.095, .064] }) },
     /* hedgehog */
     { id: 'chataigne', name: 'Châtaigne', animal: 'hérisson', seed: 113, base: '#F2E0C1', fur: ['#FFF4DE', '#CFB48C'], shade: '130,85,40', arm: '#F4E4C8', food: F.apple, seam: false,
-      behind: function (c) {
-        [[1.29, '#5C3A20', 0, 23], [1.17, '#8A5C34', .5, 23]].forEach(function (ring) {
+      behind: function (c, rand, L) {
+        var Q = L.quills || ['#5C3A20', '#8A5C34', '#72482A'];
+        [[1.29, Q[0], 0, 23], [1.17, Q[1], .5, 23]].forEach(function (ring) {
           for (var i = 0; i <= ring[3]; i++) {
             var f = .66 + (i + ring[2]) / (ring[3] + 1) * .68, p = H.eggPoint(f), a = H.eggPoint(f - .022), b = H.eggPoint(f + .022), k = ring[0];
             var tip = [p[0] * k * 1.02, p[1] * (k * .93 + .02)];
-            felt(c, shape([[a[0] * .86, a[1] * .86], tip, [b[0] * .86, b[1] * .86]]), i % 2 ? ring[1] : '#72482A', { x: tip[0], y: tip[1], r: .18, n: 14, stitch: 'rgba(245,215,170,.5)' });
+            felt(c, shape([[a[0] * .86, a[1] * .86], tip, [b[0] * .86, b[1] * .86]]), i % 2 ? ring[1] : Q[2], { x: tip[0], y: tip[1], r: .18, n: 14, stitch: 'rgba(245,215,170,.5)' });
           }
         });
       },
-      top: function (c, rand) {
+      top: function (c, rand, L) {
         var cap = [[-.74, -.45]];
         [[-.72, -.66], [-.55, -.6], [-.46, -.76], [-.3, -.66], [-.18, -.79], [0, -.64], [.18, -.79], [.3, -.66], [.46, -.76], [.55, -.6], [.72, -.66], [.74, -.45]].forEach(function (p) { cap.push(p); });
         cap.push([.66, -.9, .36, -1.04, 0, -1.04], [-.36, -1.04, -.66, -.9, -.74, -.45]);
-        felt(c, shape(cap), '#80532F', { x: 0, y: -.8, r: .6, n: 240, stitch: 'rgba(245,215,170,.55)' });
+        felt(c, shape(cap), L.cap || '#80532F', { x: 0, y: -.8, r: .6, n: 240, stitch: 'rgba(245,215,170,.55)' });
         for (var i = 0; i < 46; i++) {
           var x = (rand() - .5) * 1.1, y = -.78 - rand() * .2 + x * x * .2;
-          thread(c, line([[x, y], [x * 1.12, y - .09]]), i % 2 ? '#C79A67' : '#4A2C16', .022);
+          thread(c, line([[x, y], [x * 1.12, y - .09]]), (L.hairs || ['#4A2C16', '#C79A67'])[i % 2], .022);
         }
       },
       loopY: -.14, box: { x: -1.15, y: -1.45, w: 2.3, h: 2.6 },
@@ -450,15 +452,15 @@
     /* owl */
     { id: 'minuit', name: 'Minuit', animal: 'hibou', seed: 127, base: '#4C3D8C', fur: ['#7C6CC4', '#2B2158'], shade: '15,5,50', arm: '#6857AE', wings: true, wingStitch: '#C9BCF5', rim: '#A99BE0', rimEar: '#A99BE0', food: F.croissant, feet: '#F7A52C', toes: '#B8660C', seam: false,
       ears: function (c, rand, L) { [-1, 1].forEach(function (s) { c.save(); c.translate(s * .06, -.02); pointed(c, L, s, .21, .52, L.base); c.restore(); }); },
-      mark: function (c) {
-        ell(c, 0, .5, .52, .56); fill(c, '#8B7BCB');
+      mark: function (c, rand, L) {
+        ell(c, 0, .5, .52, .56); fill(c, L.belly || '#8B7BCB');
         for (var j = 0; j < 4; j++) for (var i = -3; i <= 3; i++) {
           var x = i * .16 + (j % 2) * .08, y = .36 + j * .13;
-          thread(c, line([[x - .065, y], [x, y + .1, x + .065, y]]), '#EDE6FF', .02, [.035, .022]);
+          thread(c, line([[x - .065, y], [x, y + .1, x + .065, y]]), L.scallop || '#EDE6FF', .02, [.035, .022]);
         }
       },
-      top: function (c) {
-        [-1, 1].forEach(function (s) { felt(c, oval(s * .33, -.54, .32, .32), '#FBEFD6', { x: s * .33, y: -.54, r: .32, n: 150, stitch: '#B89A6A' }); });
+      top: function (c, rand, L) {
+        [-1, 1].forEach(function (s) { felt(c, oval(s * .33, -.54, .32, .32), L.disc || '#FBEFD6', { x: s * .33, y: -.54, r: .32, n: 150, stitch: '#B89A6A' }); });
       },
       eyes: { x: .31, y: -.545, sock: -.542, r: .09, big: .115, line: '#1C1210', ring: '#F4AF2F' },
       mouth: beak({ w: .11, y: -.4 }) },
@@ -473,30 +475,30 @@
     /* chick */
     { id: 'citron', name: 'Citron', animal: 'poussin', seed: 137, base: '#FFD83A', fur: ['#FFF08A', '#E5AC08'], shade: '170,100,0', arm: '#FFCC1F', wings: true, wingStitch: '#B57A05', food: F.corn, feet: '#F7931E', toes: '#B55F00',
       box: { x: -1.1, y: -1.55, w: 2.2, h: 2.7 }, loopX: .3, loopY: .03,
-      top: function (c, rand) {
+      top: function (c, rand, L) {
         [[-.26, -1.32, -.34], [-.05, -1.45, .02], [.14, -1.32, .34]].forEach(function (t) {
-          felt(c, shape([[-.09, -.95], [t[0] - .12, t[1] + .14, t[0] + t[2] * .1, t[1]], [t[0] + .14, t[1] + .14, .05, -.95]]), '#FFD83A', { x: t[0], y: -1.15, r: .28, n: 40, stitch: '#B57A05' });
+          felt(c, shape([[-.09, -.95], [t[0] - .12, t[1] + .14, t[0] + t[2] * .1, t[1]], [t[0] + .14, t[1] + .14, .05, -.95]]), L.base, { x: t[0], y: -1.15, r: .28, n: 40, stitch: L.wingStitch });
         });
-        hairs(c, rand, -.02, -.98, .14, .07, 60, '#FFE35E', .07);
+        hairs(c, rand, -.02, -.98, .14, .07, 60, L.down || '#FFE35E', .07);
       },
       eyes: { x: .34, y: -.52, sock: -.517, r: .062, big: .08, line: '#1C1210' },
       mouth: beak({ w: .16, y: -.43 }) },
     /* pig */
     { id: 'truffe', name: 'Truffe', animal: 'cochon', seed: 139, base: '#F4A3B2', fur: ['#FFC7D0', '#D87C8E'], shade: '140,40,60', arm: '#F7AEBC', food: F.mushroom, feet: '#D9697F', toes: '#9C3D53', box: { x: -1.1, y: -1.3, w: 2.35, h: 2.45 },
-      behind: function (c) {
+      behind: function (c, rand, L) {
         var d = [[.6, .45], [.85, .55, 1.02, .42, 1.06, .24], [1.14, -.02, .82, -.02, .86, .18], [.9, .36, 1.16, .3, 1.18, .1]];
-        thread(c, line(d), '#B55A6E', .1); thread(c, line(d), '#F4A3B2', .062);
+        thread(c, line(d), L.tailLine || '#B55A6E', .1); thread(c, line(d), L.base, .062);
       },
-      ears: function (c) {
+      ears: function (c, rand, L) {
         [-1, 1].forEach(function (s) {
-          felt(c, shape([[.2, -.9], [.4, -1.14, .72, -1.24, .9, -1.14], [.93, -.9, .82, -.66, .66, -.62]], s), '#EF92A4', { x: s * .6, y: -.9, r: .45, n: 120, stitch: 'rgba(140,40,60,.5)' });
-          felt(c, shape([[.62, -1.19], [.82, -1.24, .91, -1.14], [.96, -.96, .88, -.8], [.74, -.9, .62, -1.19]], s), '#E0758A', { x: s * .8, y: -1.0, r: .25, n: 30, stitch: 'rgba(140,40,60,.6)' });
+          felt(c, shape([[.2, -.9], [.4, -1.14, .72, -1.24, .9, -1.14], [.93, -.9, .82, -.66, .66, -.62]], s), L.earCol || '#EF92A4', { x: s * .6, y: -.9, r: .45, n: 120, stitch: 'rgba(140,40,60,.5)' });
+          felt(c, shape([[.62, -1.19], [.82, -1.24, .91, -1.14], [.96, -.96, .88, -.8], [.74, -.9, .62, -1.19]], s), L.earFold || '#E0758A', { x: s * .8, y: -1.0, r: .25, n: 30, stitch: 'rgba(140,40,60,.6)' });
         });
       },
-      face: function (c) {
-        blob(c, .03, -.33, .38, '130,30,50', .35);
-        felt(c, oval(0, -.44, .25, .17), '#EC7F95', { x: 0, y: -.44, r: .25, n: 90, stitch: '#FBD0D8', w: .018 });
-        [-1, 1].forEach(function (s) { ell(c, s * .085, -.44, .04, .062, s * .15); fill(c, '#93354B'); });
+      face: function (c, L) {
+        blob(c, .03, -.33, .38, L.shade2 || '130,30,50', .35);
+        felt(c, oval(0, -.44, .25, .17), L.snout || '#EC7F95', { x: 0, y: -.44, r: .25, n: 90, stitch: '#FBD0D8', w: .018 });
+        [-1, 1].forEach(function (s) { ell(c, s * .085, -.44, .04, .062, s * .15); fill(c, L.nostril || '#93354B'); });
       },
       mouth: function (c, o, time) {
         cheeks(c, o, time);
@@ -507,39 +509,39 @@
       } },
     /* frog */
     { id: 'menthe', name: 'Menthe', animal: 'grenouille', seed: 149, base: '#68C55E', fur: ['#A2E58E', '#3F9A40'], shade: '10,80,30', arm: '#72CB67', food: F.strawberry, feet: '#3F9E45', toes: '#1F6B2A', box: { x: -1.1, y: -1.4, w: 2.2, h: 2.55 }, seam: false,
-      mark: function (c) { ell(c, 0, .5, .56, .62); fill(c, '#E4F5B6'); },
-      top: function (c, rand) {
+      mark: function (c, rand, L) { ell(c, 0, .5, .56, .62); fill(c, L.belly || '#E4F5B6'); },
+      top: function (c, rand, L) {
         [-1, 1].forEach(function (s) {
           var x = s * .39, y = -.93;
-          ell(c, x, y, .265, .265); fill(c, '#68C55E');
+          ell(c, x, y, .265, .265); fill(c, L.base);
           blob(c, x - .06, y - .09, .24, '230,255,200', .4);
-          c.strokeStyle = 'rgba(20,90,30,.35)'; c.lineWidth = .018; c.beginPath(); c.arc(x, y, .262, Math.PI * .1, Math.PI * .9); c.stroke();
+          c.strokeStyle = L.lid || 'rgba(20,90,30,.35)'; c.lineWidth = .018; c.beginPath(); c.arc(x, y, .262, Math.PI * .1, Math.PI * .9); c.stroke();
           c.beginPath(); c.arc(x, y, .262, Math.PI, TAU); c.stroke();
-          hairs(c, rand, x, y, .262, .262, 110, '#72CB67');
-          felt(c, oval(x, y, .17, .17), '#FBFDF2', { shadow: false, x: x, y: y, r: .17, n: 30, stitch: '#3F8A3A' });
+          hairs(c, rand, x, y, .262, .262, 110, L.arm);
+          felt(c, oval(x, y, .17, .17), '#FBFDF2', { shadow: false, x: x, y: y, r: .17, n: 30, stitch: L.ring || '#3F8A3A' });
         });
-        [[-.16, -.62], [.16, -.62]].forEach(function (p) { ell(c, p[0] * .5, p[1], .018, .026, p[0]); fill(c, '#2F7A34'); });
+        [[-.16, -.62], [.16, -.62]].forEach(function (p) { ell(c, p[0] * .5, p[1], .018, .026, p[0]); fill(c, L.line || '#2F7A34'); });
       },
       eyes: { x: .39, y: -.93, sock: -.93, r: .085, big: .11, line: '#1C1210' },
-      mouth: function (c, o, time) {
-        var m = o.mood, y = -.47;
+      mouth: function (c, o, time, L) {
+        var m = o.mood, y = -.47, INK = L.line || '#1F5E2A';
         c.fillStyle = 'rgba(240,95,110,' + (m === 'happy' || m === 'yum' ? .5 : .28) + ')';
         var p = m === 'yum' ? 1 + Math.sin(time * 14) * .18 : 1;
         [-1, 1].forEach(function (s) { ell(c, s * .52, -.4, .11 * p, .07 * p); c.fill(); });
-        if (m === 'beurk') { thread(c, line([[-.34, y + .1], [-.18, y - .02, 0, y + .09], [.18, y + .2, .34, y + .06]]), '#1F5E2A', .026); return; }
+        if (m === 'beurk') { thread(c, line([[-.34, y + .1], [-.18, y - .02, 0, y + .09], [.18, y + .2, .34, y + .06]]), INK, .026); return; }
         if (m === 'surprise') { ell(c, 0, y + .12, .08, .09); fill(c, '#7A2436'); return; }
         var open = m === 'happy' ? .19 : m === 'yum' ? .06 + Math.max(0, Math.sin(time * 14)) * .13 : 0;
         if (open) {
           c.beginPath(); c.moveTo(-.32, y); c.quadraticCurveTo(0, y + .14, .32, y); c.quadraticCurveTo(0, y + .14 + open * 1.8, -.32, y); fill(c, '#8C2C40');
           ell(c, 0, y + .075 + open * .7, .1, open * .26); fill(c, '#F27C8E');
         }
-        thread(c, line([[-.36, y - .02], [0, y + .16, .36, y - .02]]), '#1F5E2A', .026);
-        [-1, 1].forEach(function (s) { thread(c, line([[s * .385, y - .05], [s * .335, y + .01]]), '#1F5E2A', .022); });
+        thread(c, line([[-.36, y - .02], [0, y + .16, .36, y - .02]]), INK, .026);
+        [-1, 1].forEach(function (s) { thread(c, line([[s * .385, y - .05], [s * .335, y + .01]]), INK, .022); });
       } },
     /* bear */
     { id: 'cannelle', name: 'Cannelle', animal: 'ours', seed: 151, base: '#96562F', fur: ['#BE7C4C', '#69371A'], shade: '55,20,5', arm: '#A05F36', food: F.honey, foodSize: 1.24, feet: '#E6BE93', toes: '#8A5A30',
-      ears: function (c, rand, L) { roundEars(c, L, rand, .6, -.82, .23, '#E2AE84'); },
-      mark: function (c) { ell(c, 0, .48, .5, .57); fill(c, '#D9A774'); },
+      ears: function (c, rand, L) { roundEars(c, L, rand, .6, -.82, .23, L.inner || '#E2AE84'); },
+      mark: function (c, rand, L) { ell(c, 0, .48, .5, .57); fill(c, L.belly || '#D9A774'); },
       face: muzzle({ rx: .32, ry: .215, col: '#EFD0A8', edge: '#D4AA7C', noseCol: '#3E2016', nose: [.11, .07] }) },
     /* penguin */
     { id: 'glacon', name: 'Glaçon', animal: 'pingouin', seed: 157, base: '#27355F', fur: ['#4A5C92', '#141D3C'], shade: '5,10,35', arm: '#2E3E6E', wings: true, wingStitch: '#AFC0EE', rim: '#8FA2D8', food: F.cone, feet: '#F7931E', toes: '#B55F00', seam: false,
@@ -547,17 +549,21 @@
         shape([[0, -.68], [.1, -.9, .62, -.92, .62, -.46], [.62, -.24, .5, -.12, .56, .12], [.74, .5, .56, .93, 0, .93], [-.56, .93, -.74, .5, -.56, .12], [-.5, -.12, -.62, -.24, -.62, -.46], [-.62, -.92, -.1, -.9, 0, -.68]])(c);
         fill(c, '#FBFAF6');
       },
-      top: function (c) { [[-.07, -1.1, -.4], [.04, -1.11, .1]].forEach(function (t) { thread(c, line([[0, -.96], [t[0], -1.04, t[0] + t[2] * .1, t[1] - .04]]), '#27355F', .055); }); },
+      top: function (c, rand, L) { [[-.07, -1.1, -.4], [.04, -1.11, .1]].forEach(function (t) { thread(c, line([[0, -.96], [t[0], -1.04, t[0] + t[2] * .1, t[1] - .04]]), L.base, .055); }); },
       eyes: { x: .34, y: -.52, sock: -.517, r: .062, big: .08, line: '#1C1210' },
       mouth: beak({ w: .16, y: -.42 }) }
   ];
 
-  LIST.forEach(function (L) {
-    var mouth = L.mouth || function (c, o, time) {
+  function add(L) {
+    var mouth = L.mouth ? function (c, o, time) { L.mouth(c, o, time, L); } : function (c, o, time) {
       H.mouth(c, o, time);
       if (L.extra) L.extra(c, o);
     };
-    B.cast[L.id] = { name: L.name, animal: L.animal, body: body(L), front: front(L), face: L.face, faceBox: L.faceBox, box: L.box, eyes: L.eyes, mouth: mouth };
-  });
+    B.cast[L.id] = { name: L.name, animal: L.animal, body: body(L), front: front(L), face: L.face && function (c) { L.face(c, L); }, faceBox: L.faceBox, box: L.box, eyes: L.eyes, mouth: mouth };
+  }
+  LIST.forEach(add);
   B.cast.ids = LIST.map(function (L) { return L.id; });
+  /* the workshop, for js/duos.js */
+  B.castKit = { add: add, felt: felt, shape: shape, oval: oval, line: line, tube: tube, thread: thread, roundEars: roundEars, muzzle: muzzle, beak: beak, teeth: teeth, WIDE: WIDE,
+    get: function (id) { return LIST.filter(function (L) { return L.id === id; })[0]; } };
 })();

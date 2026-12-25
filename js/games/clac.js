@@ -78,8 +78,7 @@
     data.motifs.push(m); B.store.set('clac', data);
     anims.push({ m: m, t: 0 }); /* silent: the clac itself sings, see B.music.note */
     count();
-    var gained = B.collection.check();
-    if (gained.length) B.collection.announce(gained);
+    if (B.collection.check()) B.collection.announce();
   }
   function count() {
     var n = data.total;

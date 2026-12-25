@@ -1,17 +1,18 @@
-/* The collection: who is unlocked, how, the page, and the "new Boopie" announcements. */
+/* The collection: gifts, the page, and the announcements.
+   Fifteen steps, five per game. Each step gives a gift: three duos drawn at random, one to choose; the others go back in the bag.
+   A duo (js/duos.js) always arrives together. Nothing is ever lost: gifts wait until they are opened. */
 (function () {
   'use strict';
   var B = window.B;
   var HAMSTERS = { coton: { name: 'Coton', animal: 'hamster' }, caramel: { name: 'Caramel', animal: 'hamster' } };
   /* by: clac = clacs in all, level = Retrouvailles level won, snack = snacks eaten in all */
-  var GROUPS = [
-    { title: 'Les premiers', ids: [['coton'], ['caramel']] },
-    { title: 'Clac !', by: 'clac', ids: [['praline', 100], ['reglisse', 200], ['guimauve', 400], ['biscotte', 800], ['meringue', 1600]] },
-    { title: 'Retrouvailles', by: 'level', ids: [['noisette', 4], ['paprika', 6], ['chataigne', 8], ['minuit', 10], ['domino', 12]] },
-    { title: 'Le goûter', by: 'snack', ids: [['citron', 50], ['truffe', 150], ['menthe', 300], ['cannelle', 500], ['glacon', 800]] }
+  var STEPS = [
+    { title: 'Clac !', by: 'clac', at: [100, 200, 400, 800, 1600] },
+    { title: 'Retrouvailles', by: 'level', at: [4, 6, 8, 10, 12] },
+    { title: 'Le goûter', by: 'snack', at: [50, 150, 300, 500, 800] }
   ];
-  var ALL = [], RULE = {};
-  GROUPS.forEach(function (g) { g.ids.forEach(function (d) { ALL.push(d[0]); if (g.by) RULE[d[0]] = { by: g.by, need: d[1] }; }); });
+  var DUOS = [['coton', 'caramel']].concat(B.cast.ids.map(function (id) { return [id, B.duos[id]]; }));
+  var ALL = [].concat.apply([], DUOS), FRIENDS = B.cast.ids;
   function info(id) { return HAMSTERS[id] || B.cast[id]; }
 
   /* ---- storage, never trusted ---- */
@@ -21,12 +22,15 @@
   }
   function read() {
     var d = B.store.get('collection', null) || {};
-    var owned = known(d.owned);
+    var owned = known(d.owned), unseen = known(d.unseen);
     ['caramel', 'coton'].forEach(function (id) { if (owned.indexOf(id) < 0) owned.unshift(id); });
+    /* unlocked before the duos existed: the partner joins */
+    owned.slice().forEach(function (id) { var m = B.duos[id]; if (owned.indexOf(m) < 0) { owned.push(m); unseen.push(m); } });
     var mine = function (id) { return owned.indexOf(id) >= 0; };
     var pair = known(d.pair).filter(mine);
     if (pair.length !== 2) pair = ['coton', 'caramel'];
-    return { owned: owned, unseen: known(d.unseen).filter(mine), pair: pair, last: pair.indexOf(d.last) >= 0 ? d.last : pair[1] };
+    var draw = known(d.draw).filter(function (id) { return FRIENDS.indexOf(id) >= 0 && !mine(id); });
+    return { owned: owned, unseen: unseen.filter(mine), pair: pair, last: pair.indexOf(d.last) >= 0 ? d.last : pair[1], draw: draw, told: num(d.told) };
   }
   function write(d) { B.store.set('collection', d); }
 
@@ -45,23 +49,37 @@
       snack: snacks()
     };
   }
-  /* unlock what has been earned; returns the newcomers */
+  function done(by, at, p) { return by === 'level' ? p.won(at) : p[by] >= at; }
+  function earned(p) { var n = 0; STEPS.forEach(function (g) { g.at.forEach(function (at) { if (done(g.by, at, p)) n++; }); }); return n; }
+  function met(d) { return d.owned.length / 2 - 1; }
+  /* gifts waiting to be opened */
+  function gifts() { return Math.max(0, earned(progress()) - met(read())); }
+  /* how many new gifts since last time */
   function check() {
-    var d = read(), p = progress();
-    var gained = ALL.filter(function (id) {
-      var u = RULE[id];
-      if (!u || d.owned.indexOf(id) >= 0) return false;
-      return u.by === 'clac' ? p.clac >= u.need : u.by === 'level' ? p.won(u.need) : p.snack >= u.need;
-    });
-    if (gained.length) { d.owned = d.owned.concat(gained); d.unseen = d.unseen.concat(gained); write(d); }
-    return gained;
+    var d = read(), n = earned(progress()), fresh = Math.max(0, n - Math.max(d.told, met(d)));
+    d.told = Math.max(n, d.told); write(d);
+    return fresh;
   }
-  function goal(id, p) {
-    var u = RULE[id];
-    if (u.by === 'level') return { text: 'Réussis le niveau ' + u.need, part: Math.min(1, (p.reached - 1) / u.need) };
-    var have = Math.min(p[u.by], u.need), what = u.by === 'clac' ? ' clacs' : ' en-cas';
-    return { text: have.toLocaleString('fr-FR') + ' / ' + u.need.toLocaleString('fr-FR') + what, part: have / u.need };
+  /* the three duos of the next gift; kept, so that leaving and coming back shows the same ones */
+  function draw() {
+    var d = read(), bag = FRIENDS.filter(function (id) { return d.owned.indexOf(id) < 0 && d.draw.indexOf(id) < 0; });
+    while (d.draw.length < 3 && bag.length) d.draw.push(bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
+    write(d);
+    return d.draw;
   }
+  function take(id) {
+    var d = read(), two = [id, B.duos[id]];
+    if (!gifts() || d.draw.indexOf(id) < 0) return null;
+    d.owned = d.owned.concat(two); d.unseen = d.unseen.concat(two); d.draw = []; write(d);
+    return two;
+  }
+  function goal(g, p) {
+    var at = g.at.filter(function (n) { return !done(g.by, n, p); })[0];
+    if (!at) return null;
+    if (g.by === 'level') return { text: 'Réussis le niveau ' + at, part: Math.min(1, (p.reached - 1) / at) };
+    return { text: p[g.by].toLocaleString('fr-FR') + ' / ' + at.toLocaleString('fr-FR') + (g.by === 'clac' ? ' clacs' : ' en-cas'), part: p[g.by] / at };
+  }
+  function choosePair(two) { var d = read(); d.pair = two.slice(); d.last = two[1]; write(d); }
   /* the chosen one replaces whoever was chosen longest ago; false if already chosen */
   function choose(id) {
     var d = read();
@@ -101,29 +119,61 @@
     return cv;
   }
 
-  /* ---- announcements ---- */
-  function sentence(ids) {
-    var names = ids.map(function (id) { return info(id).name; }), last = names.pop();
-    return (names.length ? 'Nouveaux Boopies\u00a0: ' + names.join(', ') + ' et ' + last : 'Nouveau Boopie\u00a0: ' + last) + '\u00a0!';
+  /* ---- gifts ---- */
+  function names2(two) { return info(two[0]).name + ' et ' + info(two[1]).name; }
+  function faces(two, size, parent) {
+    var row = B.ui.el('div', 'faces', null, parent);
+    two.forEach(function (id) { paint(portrait(size, Math.round(size * 1.08), row), id); });
+    return row;
+  }
+  function sentence(n) { return n > 1 ? n + ' cadeaux à ouvrir !' : 'Un cadeau à ouvrir !'; }
+  /* choose one duo out of three; after(two or null) once everything is closed */
+  function offer(after) {
+    var three = draw(), list = document.createElement('div'), close;
+    list.className = 'gift-list';
+    if (!gifts() || !three.length) { if (after) after(null); return; }
+    hide();
+    three.forEach(function (id) {
+      var two = [id, B.duos[id]], b = B.ui.button('', function () { close(); welcome(take(id), after); }, 'gift-choice', list);
+      faces(two, 62, b); B.ui.el('b', '', names2(two), b); B.ui.el('span', '', info(id).animal === info(two[1]).animal ? info(id).animal : info(id).animal + ' et ' + info(two[1]).animal, b);
+    });
+    close = B.ui.panel({
+      title: 'Choisis ton duo', content: list,
+      text: three.length > 1 ? 'Les autres reviendront une prochaine fois.' : 'Le dernier duo t’attendait.',
+      buttons: [{ text: 'Plus tard', onClick: function () { if (after) after(null); } }]
+    });
+  }
+  function welcome(two, after) {
+    if (!two) { if (after) after(null); return; }
+    var box = document.createElement('div'), more = gifts(); box.className = 'welcome'; faces(two, 104, box);
+    B.sound.win(); B.sound.mip(0); setTimeout(function () { B.sound.mip(1); }, 180);
+    var buttons = [{ text: 'Jouer avec eux à Clac !', primary: !more, onClick: function () { choosePair(two); B.go('clac'); } },
+      { text: 'Continuer', onClick: function () { if (after) after(two); } }];
+    if (more) buttons.unshift({ text: 'Ouvrir le cadeau suivant', primary: true, onClick: function () { offer(function (next) { if (after) after(next || two); }); } });
+    B.ui.panel({ title: names2(two), text: 'Ils rejoignent ta collection.', content: box, buttons: buttons });
   }
   /* for the end panels of Retrouvailles and Goûter */
-  function banner(ids) {
+  function banner() {
     var box = document.createElement('div'); box.className = 'unlock';
-    var row = B.ui.el('div', 'faces', null, box), size = ids.length > 3 ? 40 : 52;
-    ids.forEach(function (id) { paint(portrait(size, Math.round(size * 1.08), row), id); });
-    B.ui.el('p', '', sentence(ids), box);
+    B.ui.el('p', 'gift', sentence(gifts()), box);
+    var b = B.ui.button('Choisir mon duo', function () {
+      offer(function (two) {
+        if (!two) return;
+        box.textContent = ''; faces(two, 52, box); B.ui.el('p', '', names2(two) + ' sont dans ta collection.', box);
+      });
+    }, 'primary', box);
+    b.type = 'button';
     return box;
   }
   /* Clac: a sewn label that never gets in the way */
   var toast = null, timer = 0;
-  function announce(ids) {
+  function announce() {
     hide();
     toast = B.ui.el('div', 'toast label');
-    paint(portrait(46, 50, toast), ids[0]);
-    B.ui.el('p', '', sentence(ids), toast);
-    B.ui.button('Voir', function () { B.go('collection'); }, 'small', toast);
-    B.sound.win(); B.announce(sentence(ids));
-    timer = setTimeout(hide, 5000);
+    B.ui.el('p', 'gift', sentence(gifts()), toast);
+    B.ui.button('Ouvrir', function () { offer(); }, 'small', toast);
+    B.sound.win(); B.announce(sentence(gifts()));
+    timer = setTimeout(hide, 9000);
   }
   function hide() {
     clearTimeout(timer);
@@ -132,15 +182,15 @@
   }
 
   B.collection = {
-    total: ALL.length, check: check, choose: choose, banner: banner, announce: announce,
+    total: ALL.length, check: check, choose: choose, banner: banner, announce: announce, gifts: gifts, offer: offer,
     count: function () { return read().owned.length; },
-    unseen: function () { return read().unseen.length; },
+    unseen: function () { return read().unseen.length + gifts(); },
     pair: function () { return read().pair; },
     addSnacks: function (n) { B.store.set('gouter.total', snacks() + num(n)); return check(); }
   };
 
   /* ---------------- the page ---------------- */
-  var pair, stage, names, cards, jobs, news, beat = 0;
+  var pair, stage, names, cards, both, jobs, news, beat = 0;
 
   function rect() { return stage.getBoundingClientRect(); }
   function radius() { var s = rect(); return B.clamp(Math.min((s.height - 30) * .36, s.width * .19), 30, 120); }
@@ -162,63 +212,75 @@
       onTap: function () { B.sound.squeak(); }
     });
     place();
-    names.textContent = info(who[0]).name + ' et ' + info(who[1]).name;
+    names.textContent = names2(who);
   }
   function wiggle(el) { el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); }
   function select() {
     var chosen = read().pair;
-    Object.keys(cards).forEach(function (id) {
-      var el = cards[id];
-      if (el.dataset.locked) return;
-      el.setAttribute('aria-pressed', String(chosen.indexOf(id) >= 0));
-    });
+    Object.keys(cards).forEach(function (id) { cards[id].setAttribute('aria-pressed', String(chosen.indexOf(id) >= 0)); });
+    both.forEach(function (b) { b.el.hidden = chosen.indexOf(b.two[0]) >= 0 && chosen.indexOf(b.two[1]) >= 0; });
   }
-  function card(id, mine, p, grid) {
-    var b = B.ui.el('button', 'card' + (mine ? '' : ' locked'), null, grid), cv = portrait(94, 101, b);
+  function changed() { select(); makePair(); pair.clac(pair.r * 2); B.announce(names.textContent + ' joueront à Clac.'); }
+  function face(cv, id, locked) {
+    if (made[keyOf(cv, id, locked)]) paint(cv, id, locked); /* already drawn: a copy costs nothing */
+    else jobs.push(function () { paint(cv, id, locked); });
+  }
+  function card(id, parent) {
+    var b = B.ui.el('button', 'card', null, parent);
     b.type = 'button';
-    if (mine) {
-      B.ui.el('b', '', info(id).name, b); B.ui.el('span', '', info(id).animal, b);
-      if (news.indexOf(id) >= 0) B.ui.el('i', 'new', 'Nouveau', b);
-    } else {
-      var g = goal(id, p);
-      b.dataset.locked = '1';
-      B.ui.el('b', '', '?', b); B.ui.el('span', '', g.text, b);
-      B.ui.el('em', '', null, B.ui.el('u', '', null, b)).style.width = Math.round(g.part * 100) + '%';
-      b.setAttribute('aria-label', 'Boopie à débloquer : ' + g.text);
-    }
+    face(portrait(94, 101, b), id, false);
+    B.ui.el('b', '', info(id).name, b); B.ui.el('span', '', info(id).animal, b);
+    if (news.indexOf(id) >= 0) B.ui.el('i', 'new', 'Nouveau', b);
     b.addEventListener('click', function () {
       B.sound.unlock();
-      if (mine && choose(id)) {
-        select(); makePair(); pair.clac(pair.r * 2);
-        B.announce(names.textContent + ' joueront à Clac.');
-      } else {
-        wiggle(b);
-        if (mine) { B.sound.squeak(); pair.list.forEach(function (o) { if (o.who === id) { o.wigv += 4; o.sqv += 2; o.feel('surprise', .5); } }); }
-        else B.sound.boing();
-      }
+      if (choose(id)) return changed();
+      wiggle(b); B.sound.squeak(); pair.list.forEach(function (o) { if (o.who === id) { o.wigv += 4; o.sqv += 2; o.feel('surprise', .5); } });
     });
     cards[id] = b;
-    if (made[keyOf(cv, id, !mine)]) paint(cv, id, !mine); /* already drawn: a copy costs nothing */
-    else jobs.push(function () { paint(cv, id, !mine); });
   }
   function build() {
     check();
     var d = read(), p = progress();
-    news = d.unseen; cards = {}; jobs = [];
+    news = d.unseen; cards = {}; both = []; jobs = [];
     d.unseen = []; write(d);
     B.ui.topbar();
     var root = B.ui.el('main', 'col');
     B.ui.el('h1', 'sr', 'Collection', root);
     stage = B.ui.el('div', 'col-stage', null, root);
     names = B.ui.el('p', 'col-names', '', stage);
-    var side = B.ui.el('section', 'col-side', null, root);
-    var list = B.ui.el('div', 'col-scroll', null, side);
+    var side = B.ui.el('section', 'col-side', null, root), list = B.ui.el('div', 'col-scroll', null, side), n = gifts();
+    if (n) {
+      var g = B.ui.button('', function () { offer(function (two) { if (two) B.go('collection'); }); }, 'col-gift', list);
+      B.ui.el('span', 'gift', sentence(n), g);
+    }
     B.ui.el('p', 'col-help', 'Touche deux Boopies : ce sont eux qui joueront à Clac !', list);
-    GROUPS.forEach(function (g) {
-      B.ui.el('h2', '', g.title, list);
-      var grid = B.ui.el('div', 'col-grid', null, list);
-      g.ids.forEach(function (e) { card(e[0], d.owned.indexOf(e[0]) >= 0, p, grid); });
-    });
+    B.ui.el('h2', '', 'Mes duos', list);
+    var grid = B.ui.el('div', 'col-duos', null, list);
+    DUOS.filter(function (two) { return d.owned.indexOf(two[0]) >= 0; })
+      .sort(function (x, y) { return d.owned.indexOf(y[0]) - d.owned.indexOf(x[0]); }) /* the latest first */
+      .forEach(function (two) {
+        var box = B.ui.el('div', 'duo', null, grid);
+        two.forEach(function (id) { card(id, box); });
+        var b = B.ui.el('button', 'together', 'Choisir les deux', box); b.type = 'button';
+        b.setAttribute('aria-label', 'Choisir ' + names2(two));
+        b.addEventListener('click', function () { B.sound.unlock(); choosePair(two); changed(); });
+        both.push({ el: b, two: two });
+      });
+    var left = DUOS.filter(function (two) { return d.owned.indexOf(two[0]) < 0; });
+    if (left.length) {
+      if (STEPS.some(function (g) { return goal(g, p); })) {
+        B.ui.el('h2', '', 'Prochains cadeaux', list);
+        STEPS.forEach(function (g) {
+          var o = goal(g, p); if (!o) return;
+          var row = B.ui.el('div', 'goal', null, list);
+          B.ui.el('b', '', g.title, row); B.ui.el('span', '', o.text, row);
+          B.ui.el('em', '', null, B.ui.el('u', '', null, row)).style.width = Math.round(o.part * 100) + '%';
+        });
+      }
+      B.ui.el('h2', '', left.length > 1 ? 'Encore ' + left.length + ' duos à rencontrer' : 'Encore un duo à rencontrer', list);
+      var bag = B.ui.el('div', 'col-bag', null, list);
+      left.forEach(function (two) { face(portrait(52, 56, bag), two[0], true); });
+    }
     B.ui.button('Jouer à Clac !', function () { B.go('clac'); }, 'col-play', B.ui.el('div', 'col-foot', null, side));
     select();
   }
@@ -246,5 +308,5 @@
     }
   });
 
-  check(); /* what was earned before the collection existed */
+  write(read()); /* partners of the Boopies unlocked before the duos existed */
 })();

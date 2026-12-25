@@ -19,8 +19,8 @@
  *   springs sqv (squash) and wigv (wiggle). B.joinedPose(cx,cy,r,leftWho) -> [left,right]; B.JOIN={dx (centre distance / r),lean};
  *   B.temple(pose,side ±1); B.hitBoopie(pose,x,y); new B.Pair({r,bounds,onClac,onPop,onTap,onGrab,onRelease}).
  * CAST   js/cast.js adds B.cast[id] (name, animal, layers); ids work wherever who does. B.Pair takes who:[left,right].
- * COLLECT B.collection = {check() -> newly unlocked ids, pair(), choose(id), count(), unseen(), addSnacks(n), announce(ids),
- *   banner(ids)}; store keys collection, gouter.total.
+ * COLLECT B.collection = {check() -> number of new gifts, gifts() -> waiting, offer(after), pair(), choose(id), count(), unseen(), addSnacks(n), announce(),
+ *   banner()}; store keys collection, gouter.total.
  * FABRIC  B.fabric.draw(ctx,kind,variant) kind: fleece(red|green|mustard|night)|felt|gingham (cached);
  *   motif(ctx,type,x,y,size,color,progress,seed,alpha) types heart star flower leaf paw; stitch(ctx,points,{color,width,dash,gap,close});
  *   ring(ctx,x,y,r,opts); tickMark(ctx,x,y,s,progress).
