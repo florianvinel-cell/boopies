@@ -18,6 +18,7 @@
  *   moods: calm happy yum beurk surprise sleep. B.life(who) = object with tick(dt), feel(mood,secs), lookAt(x,y), draw(ctx),
  *   springs sqv (squash) and wigv (wiggle). B.joinedPose(cx,cy,r,leftWho) -> [left,right]; B.JOIN={dx (centre distance / r),lean};
  *   B.temple(pose,side ±1); B.hitBoopie(pose,x,y); new B.Pair({r,bounds,onClac,onPop,onTap,onGrab,onRelease}).
+ * FINESSE js/finesse.js lowers B.dpr on slow phones, at any time: cached drawings must have B.dpr in their key.
  * CAST   js/cast.js adds B.cast[id] (name, animal, layers); ids work wherever who does. B.Pair takes who:[left,right].
  * COLLECT B.collection = {check() -> number of new gifts, gifts() -> waiting, offer(after), pair(), choose(id), count(), unseen(), addSnacks(n), announce(),
  *   banner()}; store keys collection, gouter.total.
@@ -103,6 +104,7 @@
     name = n; current = scenes[n];
     if (current.enter) current.enter();
     if (current.resize) current.resize();
+    B.finesse.rest();
   };
   B.sceneName = function () { return name; };
   window.__boopies = {
@@ -124,13 +126,17 @@
     Object.keys(pointers).forEach(function (k) { var p = pointers[k]; end({ id: p.id, x: p.x, y: p.y, t: performance.now(), cancel: true }); });
   }
 
-  B.resize = function () {
+  /* how many points the canvas has: see js/finesse.js. Scenes see B.dpr change and redraw their layers. */
+  B.sizeCanvas = function () {
     var c = B.canvas;
-    B.w = window.innerWidth; B.h = window.innerHeight;
-    B.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    B.dpr = Math.min(window.devicePixelRatio || 1, B.finesse.cap());
     c.width = Math.round(B.w * B.dpr); c.height = Math.round(B.h * B.dpr);
     c.style.width = B.w + 'px'; c.style.height = B.h + 'px';
     B.ctx.setTransform(B.dpr, 0, 0, B.dpr, 0, 0);
+  };
+  B.resize = function () {
+    B.w = window.innerWidth; B.h = window.innerHeight;
+    B.sizeCanvas();
     var s = getComputedStyle(B.probe);
     B.insets = { top: parseFloat(s.paddingTop) || 0, right: parseFloat(s.paddingRight) || 0, bottom: parseFloat(s.paddingBottom) || 0, left: parseFloat(s.paddingLeft) || 0 };
     B.top = B.insets.top + 66;
@@ -163,12 +169,14 @@
     document.addEventListener('visibilitychange', releaseAll);
     window.addEventListener('resize', B.resize);
     window.addEventListener('orientationchange', B.resize);
+    B.finesse.start();
     B.resize();
     B.go('home');
     kontra.GameLoop({
       blur: true, clearCanvas: false,
       update: function (dt) { if (current && current.update) current.update(dt); B.tuto.update(dt); },
       render: function () {
+        B.finesse.frame(performance.now());
         B.ctx.setTransform(B.dpr, 0, 0, B.dpr, 0, 0);
         if (current && current.render) current.render(B.ctx);
         B.tuto.render(B.ctx);
