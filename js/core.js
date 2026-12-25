@@ -12,7 +12,8 @@
  *   | {tap:{x,y}} | {release:{x,y}} | null}. B.tuto.done(i) completes step i (ignored unless current or next).
  *   B.tuto.step() = current index or -1; B.tuto.active (freeze timers while true). B.tuto.hint(fn gesture) = idle hand after 6 s.
  * SOUND   B.sound.clac(0..1), pop(), squeak(), boing(), munch(), beurk(), tick(), win(), muted, mode, setMode('all'|'effects'|'off').
- * MUSIC   js/music.js, a live waltz in C pentatonic: B.music.sync(), place(sceneName).
+ * MUSIC   js/music.js, a live waltz in C pentatonic: B.music.sync(), place(sceneName),
+ *   note(0..1) = midi note in the chord being played, used by clac().
  * BOOPIE  B.drawBoopie(ctx,{who,x,y,r(half height),rot,sx,sy,look:{x,y -1..1},blink 0..1,mood,belly,food,shadow,breath})
  *   moods: calm happy yum beurk surprise sleep. B.life(who) = object with tick(dt), feel(mood,secs), lookAt(x,y), draw(ctx),
  *   springs sqv (squash) and wigv (wiggle). B.joinedPose(cx,cy,r,leftWho) -> [left,right]; B.JOIN={dx (centre distance / r),lean};

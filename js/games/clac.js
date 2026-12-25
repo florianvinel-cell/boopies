@@ -75,7 +75,7 @@
     var n = data.total;
     var m = { x: at.x / B.w, y: at.y / B.h, s: at.s / min, t: TYPES[(Math.random() * TYPES.length) | 0], c: threads[(n + ((Math.random() * 3) | 0)) % threads.length], k: n % 12 };
     data.motifs.push(m); B.store.set('clac', data);
-    anims.push({ m: m, t: 0, tick: 0 });
+    anims.push({ m: m, t: 0 }); /* silent: the clac itself sings, see B.music.note */
     count();
     var gained = B.collection.check();
     if (gained.length) B.collection.announce(gained);
@@ -133,7 +133,6 @@
       pair.update(dt);
       for (var i = anims.length - 1; i >= 0; i--) {
         var a = anims[i]; a.t += dt;
-        if ((a.tick += dt) > .11 && a.t < .6) { a.tick = 0; B.sound.tick(); }
         if (a.t >= .6) {
           anims.splice(i, 1);
           var c = layer.getContext('2d'); drawMotif(c, a.m, 1);

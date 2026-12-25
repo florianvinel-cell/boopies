@@ -23,8 +23,11 @@
     [[43, 62, 67], [0, 74, 1], [1, 76, 1], [2, 74, 1]],
     [[48, 64, 67], [-.13, 67, .5], [0, 72, 3]] /* two notes that meet: the clac */
   ];
+  /* the chord under each bar, as pitch classes: C, Am, F, G, C, Em, F, G... */
+  var C = [0, 4, 7], AM = [9, 0, 4], F = [5, 9, 0], G = [7, 2], EM = [4, 7];
+  var CHORDS = [C, AM, F, G, C, EM, F, G, AM, F, C, G, F, C, G, C], PENTA = [0, 2, 4, 7, 9];
   var PACE = { home: 84, collection: 84, clac: 80, retrouvailles: 70, gouter: 98 };
-  var bpm = 84, bus = null, ac = null, timer = 0, next = 0, bar = 0, pass = 0;
+  var bpm = 84, bus = null, ac = null, timer = 0, next = 0, bar = 0, pass = 0, played = [], last = 0;
 
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function partial(c, dest, f, t, peak, d) {
@@ -62,6 +65,7 @@
     while (next < ac.currentTime + .7) {
       var beat = 60 / bpm;
       playBar(ac, bus, bar, pass, next, beat);
+      played.push({ t: next, n: bar }); if (played.length > 4) played.shift();
       next += beat * 3;
       if (++bar >= BARS.length) { bar = 0; pass++; }
     }
@@ -76,6 +80,21 @@
       fade(M.LEVEL, .8); schedule(); timer = setInterval(schedule, 200);
     } else if (timer) { clearInterval(timer); timer = 0; fade(0, .08); }
   };
+  /* the note a clac sings: it belongs to the chord being heard (or about to be, right before a new bar),
+     higher when they flew from further, and never twice the same in a row. Without music: the same scale. */
+  M.chord = function () {
+    var now = ac && timer ? ac.currentTime + .1 : -1, c = null;
+    played.forEach(function (p) { if (p.t <= now) c = CHORDS[p.n]; });
+    return c || PENTA;
+  };
+  M.note = function (far) {
+    var pcs = M.chord(), list = [];
+    for (var m = 60; m <= 86; m++) if (pcs.indexOf(m % 12) >= 0) list.push(m);
+    var i = Math.round(B.clamp(far || 0, 0, 1) * (list.length - 1));
+    if (list[i] === last) i += i === 0 ? 1 : i === list.length - 1 || Math.random() < .5 ? -1 : 1;
+    return (last = list[i]);
+  };
+  M.pluck = function (c, dest, m, t, v, d) { pluck(c, dest, m, t, v, d); };
   M.place = function (name) { bpm = PACE[name] || 84; };
   M.state = function () { return { on: !!timer, bar: bar, pass: pass, bpm: bpm }; };
   /* used by tests: the same music in an offline context */

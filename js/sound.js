@@ -47,11 +47,9 @@
     s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
     env(g, t, peak, .001, d); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + d + .03);
   }
-  var PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
   S.clac = function (far) {
     [0, .018].forEach(function (at, i) { noise(at, .022, i ? .6 : .9, i ? 2300 : 3200, 1.4); tone('triangle', i ? 900 : 1250, 500, at, .001, .03, .35); });
-    var f = PENTA[Math.min(PENTA.length - 1, Math.floor((far || 0) * PENTA.length))];
-    tone('sine', f, f, .025, .008, .7, .32); tone('sine', f * 3.9, f * 3.9, .025, .002, .12, .05);
+    if (ac && !S.muted) B.music.pluck(ac, out, B.music.note(far), ac.currentTime + .02, .34, .9); /* in tune with the waltz */
     if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) { try { navigator.vibrate(12); } catch (e) { /* ignore */ } }
   };
   S.pop = function () { tone('sine', 190, 520, 0, .004, .08, .4); noise(0, .02, .25, 1500, 1); };
