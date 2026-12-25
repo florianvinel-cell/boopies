@@ -4,7 +4,7 @@ Une petite app anti-stress avec deux hamsters en peluche inséparables.
 
 **Trois mini-jeux :**
 
-- **Clac !** : écarte-les, puis lâche. Ils se rejoignent avec un petit clac, et chaque clac brode un motif sur la couverture. Le compteur de clacs ne s'arrête jamais, et tous les 50 clacs, ils font une petite danse. Sur l'accueil, ils réagissent tous les 5 clacs.
+- **Clac !** : écarte-les, puis lâche. Ils se rejoignent avec un petit clac, et chaque clac brode un motif sur la couverture. Le compteur de clacs ne s'arrête jamais, et tous les 50 clacs, ils font une petite danse. Sur l'accueil, ils réagissent à chaque clac.
 - **Retrouvailles** : lance Caramel vers Coton, en rebondissant sur les coussins, pour les réunir. 12 niveaux.
 - **Le goûter** : glisse le doigt pour déplacer les deux hamsters, et attrape les brocolis et les graines. Trois niveaux : Petite faim, Bon appétit, Grand festin.
 

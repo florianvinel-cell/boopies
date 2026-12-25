@@ -1,7 +1,7 @@
 /* Home: title, the two live Boopies (same magnet as Clac), three games. */
 (function () {
   'use strict';
-  var B = window.B, pair = null, stage = null, party = null, clacs = 0, EVERY = 5;
+  var B = window.B, pair = null, stage = null, party = null, clacs = 0, VOICE = 5;
   function rect() { return stage.getBoundingClientRect(); }
   function bounds() {
     var s = rect(), r = pair ? pair.r : 60;
@@ -32,7 +32,7 @@
         r: radius(), bounds: bounds,
         onClac: function (x, y, d) {
           B.sound.clac(Math.min(1, d / (pair.r * 6)));
-          if (++clacs % EVERY === 0) party.start(clacs / EVERY - 1);
+          clacs++; party.start(clacs - 1, clacs % VOICE !== 0); /* a reaction each time, their voices only now and then */
         },
         onPop: function () { B.sound.pop(); },
         onTap: function () { B.sound.squeak(); }
@@ -54,7 +54,7 @@
     exit: function () { pair = party = null; },
     update: function (dt) { pair.update(dt); party.update(dt); },
     render: function (ctx) { B.fabric.draw(ctx, 'fleece', 'red'); party.draw(ctx); },
-    down: function (p) { party.stop(); pair.down(p); },
+    down: function (p) { pair.down(p); }, /* the reaction goes on until they are pulled apart */
     move: function (p) { pair.move(p); },
     up: function (p) { pair.up(p); },
     state: function () { var s = pairState(pair); s.clacs = clacs; s.party = party.state(); return s; }
