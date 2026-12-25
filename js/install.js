@@ -3,21 +3,22 @@
    has been used for about 30 s: until then, the panel shows the two gestures to do by hand. */
 (function () {
   'use strict';
+  var KEY = 'installed.' + location.pathname.replace(/[^\/]*$/, ''); /* one answer per address */
   var B = window.B, ua = navigator.userAgent, deferred = null, closePanel = null, showing = '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var phone = ios || /Android/.test(ua);
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
   /* opened as an app: remember it, the browser on the same phone will not ask again */
-  if (standalone) B.store.set('installed', true);
+  if (standalone) B.store.set(KEY, true);
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferred = e;
-    B.store.set('installed', false); /* the browser says it is not installed (any more) */
+    B.store.set(KEY, false); /* the browser says it is not installed (any more) */
     if (showing === 'steps') steps(); else ask();
   });
   window.addEventListener('appinstalled', function () {
-    deferred = null; B.store.set('installed', true); close();
+    deferred = null; B.store.set(KEY, true); close();
   });
 
   function close() { if (closePanel) closePanel(); closePanel = null; showing = ''; }
@@ -42,7 +43,7 @@
     var list = document.createElement('ol'); list.className = 'steps';
     lines().forEach(function (t) { B.ui.el('li', '', t, list); });
     var buttons = [
-      { text: 'C’est fait', primary: !deferred, onClick: function () { showing = ''; B.store.set('installed', true); } },
+      { text: 'C’est fait', primary: !deferred, onClick: function () { showing = ''; B.store.set(KEY, true); } },
       { text: 'Plus tard', onClick: function () { showing = ''; } }
     ];
     if (deferred) buttons = [{ text: 'Installer', primary: true, onClick: native }, buttons[1]];
@@ -50,7 +51,7 @@
   }
   var asked = false;
   function ask() {
-    if (asked || !phone || standalone || B.store.get('installed', false)) return;
+    if (asked || !phone || standalone || B.store.get(KEY, false)) return;
     if (B.sceneName() !== 'home' || document.querySelector('.veil')) return; /* never in the middle of a game */
     asked = true; showing = 'ask';
     closePanel = B.ui.panel({

@@ -1,0 +1,10 @@
+# Boopies
+
+Petite app anti-stress : trois mini-jeux et une collection de peluches aimantées. En ligne : https://florianvinel-cell.github.io/boopies/
+
+- Fichiers statiques, sans étape de construction. Lire `README.md`, puis l'en-tête de `js/core.js` (l'API commune).
+- Dépôt et page **publics** : aucun prénom, aucune photo, rien de personnel.
+- Coton et Caramel ne changent pas d'apparence : ils ressemblent à de vraies peluches.
+- On ne peut perdre à aucun jeu, et chaque jeu a son tutoriel. Tout doit être faisable : `node tests/levels.mjs` pour les niveaux de Retrouvailles.
+- La progression est dans le navigateur (`localStorage`, clés `boopies.*`) : ne jamais casser une sauvegarde existante.
+- Interface en français, tutoiement, phrases courtes.

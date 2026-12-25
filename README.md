@@ -10,7 +10,7 @@ Une petite app anti-stress avec deux hamsters en peluche inséparables.
 
 **Collection :** 15 autres Boopies se débloquent en jouant (clacs, niveaux, en-cas) ; on en choisit deux pour Clac.
 
-**Jouer en ligne :** https://florianvinel-cell.github.io/56-notes-beta/boopies/
+**Jouer en ligne :** https://florianvinel-cell.github.io/boopies/
 
 ## Installer sur le téléphone
 
