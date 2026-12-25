@@ -3,24 +3,36 @@
   'use strict';
   var B = window.B = window.B || {};
   var ac = null, out = null, noiseBuf = null;
-  var S = B.sound = { muted: !!B.store.get('muted', false) };
+  /* mode: all | effects (no music) | off */
+  var lim = null, S = B.sound = { muted: !!B.store.get('muted', false) };
+  S.mode = S.muted ? 'off' : B.store.get('music', true) ? 'all' : 'effects';
+  S.graph = function () { return ac && { ac: ac, dest: lim }; };
 
   S.unlock = function () {
     try {
       if (!ac) {
         var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
         ac = new AC();
-        var lim = ac.createDynamicsCompressor();
+        lim = ac.createDynamicsCompressor();
         lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2;
         out = ac.createGain(); out.gain.value = S.muted ? 0 : .55;
         out.connect(lim); lim.connect(ac.destination);
         noiseBuf = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate);
         var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') ac.resume();
+      if (B.music) B.music.sync();
     } catch (e) { ac = null; }
   };
-  S.setMuted = function (m) { S.muted = m; B.store.set('muted', m); if (out) out.gain.value = m ? 0 : .55; };
+  S.setMode = function (m) {
+    S.mode = m; S.muted = m === 'off'; B.store.set('muted', S.muted); if (!S.muted) B.store.set('music', m === 'all');
+    if (out) out.gain.value = S.muted ? 0 : .55;
+    if (B.music) B.music.sync();
+  };
+  /* phone locked or other tab: silence, then pick up where it was */
+  document.addEventListener('visibilitychange', function () {
+    if (ac) { if (document.hidden) ac.suspend(); else ac.resume(); }
+  });
 
   function env(g, t, peak, a, d) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
   function tone(type, f0, f1, at, a, d, peak) {

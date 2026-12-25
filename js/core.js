@@ -11,7 +11,8 @@
  * TUTO    B.tuto.run(gameId,steps,force) : runs if never seen (or force). step={text,gesture:()=>({from:{x,y},to:{x,y}})
  *   | {tap:{x,y}} | {release:{x,y}} | null}. B.tuto.done(i) completes step i (ignored unless current or next).
  *   B.tuto.step() = current index or -1; B.tuto.active (freeze timers while true). B.tuto.hint(fn gesture) = idle hand after 6 s.
- * SOUND   B.sound.clac(0..1), pop(), squeak(), boing(), munch(), beurk(), tick(), win(), muted, setMuted(bool).
+ * SOUND   B.sound.clac(0..1), pop(), squeak(), boing(), munch(), beurk(), tick(), win(), muted, mode, setMode('all'|'effects'|'off').
+ * MUSIC   js/music.js, a live waltz in C pentatonic: B.music.sync(), place(sceneName).
  * BOOPIE  B.drawBoopie(ctx,{who,x,y,r(half height),rot,sx,sy,look:{x,y -1..1},blink 0..1,mood,belly,food,shadow,breath})
  *   moods: calm happy yum beurk surprise sleep. B.life(who) = object with tick(dt), feel(mood,secs), lookAt(x,y), draw(ctx),
  *   springs sqv (squash) and wigv (wiggle). B.joinedPose(cx,cy,r,leftWho) -> [left,right]; B.JOIN={dx (centre distance / r),lean};
@@ -61,8 +62,8 @@
   };
   ui.label = function (text, cls, parent) { return ui.el('div', 'label ' + (cls || ''), text, parent); };
   ui.mute = function (parent, cls) {
-    var b = ui.button('', function () { B.sound.setMuted(!B.sound.muted); sync(); }, 'small mute ' + (cls || ''), parent);
-    function sync() { b.textContent = B.sound.muted ? 'Son coupé' : 'Son'; b.setAttribute('aria-pressed', String(B.sound.muted)); b.setAttribute('aria-label', B.sound.muted ? 'Remettre le son' : 'Couper le son'); }
+    var b = ui.button('', function () { B.sound.setMode({ all: 'effects', effects: 'off', off: 'all' }[B.sound.mode]); sync(); }, 'small mute ' + (cls || ''), parent);
+    function sync() { b.textContent = { all: 'Son', effects: 'Sans musique', off: 'Son coupé' }[B.sound.mode]; }
     sync(); return b;
   };
   ui.topbar = function (o) {
@@ -99,6 +100,7 @@
     if (B.tuto) B.tuto.stop();
     ui.root.textContent = '';
     name = n; current = scenes[n];
+    if (B.music) B.music.place(n);
     if (current.enter) current.enter();
     if (current.resize) current.resize();
   };

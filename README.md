@@ -32,6 +32,7 @@ Puis ouvre http://localhost:8000 dans ton navigateur.
 - `index.html` : la page, et l'enregistrement du mode hors ligne.
 - `style.css` : l'habillage (tissu, étiquettes cousues).
 - `js/` : le jeu. `core.js` (boucle, écran, saisie), `boopie.js` (dessin et aimant), `games/` (les trois jeux), et le reste.
+- `js/music.js` : la petite valse de fond, composée pour le jeu et jouée en direct, sans fichier audio.
 - `fonts/` : la police Grandstander.
 - `vendor/` : le moteur Kontra.js.
 - `icones/` : les icônes de l'app.
