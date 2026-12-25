@@ -94,6 +94,10 @@ button.label:focus-visible{outline:3px solid #7A1017;outline-offset:-6px;box-sha
 #tuto p.ticked::after{content:"";display:inline-block;width:10px;height:18px;margin-left:12px;border:solid #1F8A45;border-width:0 4px 4px 0;border-style:dashed;transform:rotate(45deg)}
 #tuto button{pointer-events:auto}
 
+@keyframes fete{0%,100%{transform:none;background-color:var(--cream)}25%,65%{transform:scale(1.18) rotate(-3deg);background-color:#FFD98A}45%{transform:scale(1.1) rotate(3deg);background-color:#FFD98A}}
+.label.fete{animation:fete 2s ease-in-out}
+@media (prefers-reduced-motion:reduce){.label.fete{animation:none}}
+
 /* panels */
 .app-icon img{display:block;margin:0 auto;border-radius:20px;box-shadow:0 6px 14px rgba(70,0,0,.35)}
 .steps{list-style:none;counter-reset:pas;display:flex;flex-direction:column;gap:12px;text-align:left;font-size:18px;margin:0;padding:0}

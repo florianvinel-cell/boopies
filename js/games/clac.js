@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var B = window.B;
-  var COLORS = ['red', 'green', 'mustard', 'night'], FULL = 40;
+  var COLORS = ['red', 'green', 'mustard', 'night'], FULL = 40, PARTY = 50;
   var TYPES = ['heart', 'star', 'flower', 'leaf', 'paw'];
   var THREADS = {
     red: ['#F6EADB', '#F2B431', '#F6A6B2', '#8FD6B0', '#8CC8F0', '#C9A7EB'],
@@ -10,7 +10,7 @@
     mustard: ['#FFF6E6', '#A91D22', '#1F5E46', '#2B4A8C', '#7A2F6B', '#F58FA0'],
     night: ['#F6EADB', '#F2B431', '#F6A6B2', '#8FD6B0', '#F0604D', '#8CC8F0']
   };
-  var pair, data, layer, layerKey, anims, counter, newBtn;
+  var pair, data, layer, layerKey, anims, counter, newBtn, party;
 
   function radius() { return B.clamp(Math.min(B.w * .2, B.h * .18), 44, 130); }
   function bounds() {
@@ -68,6 +68,7 @@
   }
   function embroider(x, y, dist) {
     data.total++;
+    if (data.total % PARTY === 0) { party.start(data.total / PARTY - 1); counter.classList.remove('fete'); void counter.offsetWidth; counter.classList.add('fete'); }
     while (data.motifs.length >= FULL) unpick();
     var far = Math.min(1, dist / (pair.r * 6)), min = Math.min(B.w, B.h);
     var size = B.clamp(min * (.036 + far * .034), 11, 36);
@@ -120,6 +121,7 @@
         onRelease: function () { /* step 2 ends on the clac that follows */ }
       });
       pair.place(B.w / 2, B.h * .55);
+      party = B.party(pair);
       count();
       B.tuto.run('clac', steps());
       B.tuto.hint(dragHint);
@@ -128,9 +130,9 @@
       if (!pair) return;
       pair.resize(radius()); buildLayer();
     },
-    exit: function () { pair = null; layer = null; anims = []; },
+    exit: function () { pair = null; party = null; layer = null; anims = []; },
     update: function (dt) {
-      pair.update(dt);
+      pair.update(dt); party.update(dt);
       for (var i = anims.length - 1; i >= 0; i--) {
         var a = anims[i]; a.t += dt;
         if (a.t >= .6) {
@@ -143,14 +145,14 @@
       if (layerKey !== [B.w, B.h, B.dpr].join()) buildLayer();
       ctx.drawImage(layer, 0, 0, B.w, B.h);
       anims.forEach(function (a) { drawMotif(ctx, a.m, Math.min(1, a.t / .6)); });
-      pair.draw(ctx);
+      party.draw(ctx);
     },
-    down: function (p) { pair.down(p); },
+    down: function (p) { party.stop(); pair.down(p); },
     move: function (p) { pair.move(p); },
     up: function (p) { pair.up(p); },
     state: function () {
       var s = B.pairState(pair);
-      s.motifs = data.motifs.length; s.total = data.total; s.color = COLORS[data.color]; s.tuto = B.tuto.step();
+      s.motifs = data.motifs.length; s.total = data.total; s.color = COLORS[data.color]; s.tuto = B.tuto.step(); s.party = party.state();
       return s;
     }
   });

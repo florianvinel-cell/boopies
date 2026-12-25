@@ -55,6 +55,23 @@
   S.pop = function () { tone('sine', 190, 520, 0, .004, .08, .4); noise(0, .02, .25, 1500, 1); };
   S.squeak = function () { tone('sine', 880, 1500, 0, .01, .09, .14); tone('sine', 1100, 900, .09, .01, .08, .1); };
   S.boing = function () { tone('sine', 240, 120, 0, .005, .18, .3); tone('triangle', 360, 190, .01, .005, .14, .1); };
+  /* tiny voices, on a note of the chord being played: who = 0 or 1, the second one a little lower */
+  function voice(who, d, peak, vib) {
+    if (!ac || S.muted) return;
+    var pcs = B.music.chord(), m = who ? 79 : 84; while (pcs.indexOf(m % 12) < 0) m++;
+    var f = 440 * Math.pow(2, (m - 69) / 12), t = ac.currentTime + .01, g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(1400, t); lp.frequency.linearRampToValueAtTime(3600, t + d * .4); lp.frequency.linearRampToValueAtTime(1300, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + d * .2); g.gain.setValueAtTime(peak, t + d * .5); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    [['triangle', 1, 1], ['sine', 2, .35]].forEach(function (q) {
+      var o = ac.createOscillator(), k = ac.createGain(); o.type = q[0]; k.gain.value = q[2];
+      o.frequency.setValueAtTime(f * q[1] * .72, t); o.frequency.exponentialRampToValueAtTime(f * q[1] * 1.06, t + d * .35); o.frequency.exponentialRampToValueAtTime(f * q[1], t + d * .6);
+      if (vib) { var l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 6.5; lg.gain.value = f * q[1] * .018; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + d); }
+      o.connect(k); k.connect(lp); o.start(t); o.stop(t + d + .03);
+    });
+    lp.connect(g); g.connect(out);
+  }
+  S.mip = function (who) { voice(who, .17, .2, false); };
+  S.mmm = function (who) { voice(who, .85, .11, true); };
   S.munch = function () { [0, .09, .19].forEach(function (at) { noise(at, .05, .4, 900 + Math.random() * 500, 1.2); }); tone('sine', 330, 392, .22, .01, .15, .14); };
   S.beurk = function () { tone('triangle', 230, 160, 0, .02, .16, .2); tone('triangle', 215, 140, .12, .02, .14, .14); };
   S.tick = function () { noise(0, .018, .35, 4200, 3); };
