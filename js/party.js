@@ -1,4 +1,4 @@
-/* Every 50 clacs in Clac !: the pair dances for four beats of the music (eight for the hug), with tiny voices in tune.
+/* Every 5 clacs on the home page: a small reaction of two beats (B.party.SMALL). Every 50 clacs in Clac !: the pair dances for four beats of the music (eight for the hug), with tiny voices in tune.
    Never blocks the game: it only changes how the pair is drawn, and fades away as soon as it is touched. */
 (function () {
   'use strict';
@@ -24,17 +24,28 @@
         o.y -= hop((k - 3) / 1) * r * .22;
       } }
   ];
-  B.party = function (pair) {
+  var SMALL = [
+    { name: 'petit bond', len: 2, hearts: 3, voice: [[0, 0], [.12, 1]],
+      pose: function (o, i, k, r) { var h = hop(k / 1.1) + hop((k - 1.1) / .7) * .4; o.y -= h * r * .3; o.sy *= 1 + h * .05; o.sx *= 1 - h * .04; } },
+    { name: 'dandinement', len: 2, hearts: 2, voice: [[0, 1], [1, 0]],
+      pose: function (o, i, k, r) { var w = Math.sin(k * 2 * PI) * hop(k / 2); o.rot += w * .16; o.x += w * r * .08; o.y -= Math.abs(w) * r * .06; } },
+    { name: 'bisou', len: 2.4, hearts: 5, late: 1, voice: [[.9, 0], [1.3, 1]],
+      pose: function (o, i, k, r) { var s = i ? 1 : -1, h = Math.min(1, hop(k / 2.4) * 1.3); o.rot -= s * h * .2; o.x -= s * h * r * .05; o.sx *= 1 - h * .04; } },
+    { name: 'frisson de joie', len: 2, hearts: 3, voice: [[0, 0], [.25, 1], [.5, 0], [.75, 1]],
+      pose: function (o, i, k, r) { var h = hop(k / 1.7); o.rot += Math.sin(k * 9 * PI + i * PI) * .05 * h; o.y -= h * r * .1; o.sy *= 1 + h * .05; } }
+  ];
+  B.party = function (pair, small) {
+    var LIST = small ? SMALL : DANCES, PAUSE = small ? -.35 : -.6;
     var P = { on: false }, D = null, wait = false, k = 0, amp = 0, beat = .7, said = 0, hearts = 0, leaving = false;
     function heart() {
       var r = pair.r, x = (pair.a.x + pair.b.x) / 2, y = (pair.a.y + pair.b.y) / 2 - r * .7;
       pair.hearts.push({ x: x + (Math.random() - .5) * r, y: y, vx: (Math.random() - .5) * r * 1.6, vy: -r * (1.3 + Math.random()), t: 0, s: r * (.08 + Math.random() * .08) });
     }
-    P.start = function (n) { D = DANCES[((n % DANCES.length) + DANCES.length) % DANCES.length]; wait = true; P.on = false; k = -.6; };
+    P.start = function (n) { D = LIST[n % LIST.length]; wait = true; P.on = false; k = PAUSE; };
     P.stop = function () { if (P.on) leaving = true; };
     P.update = function (dt) {
       if (wait) { /* as soon as they are together and nobody holds them */
-        if (!pair.joined || B.held()) { k = -.6; return; }
+        if (!pair.joined || B.held()) { k = PAUSE; return; }
         if ((k += dt) < 0) return;
         wait = false; P.on = true; leaving = false; amp = 1; said = 0; hearts = 0;
         beat = 60 / B.music.state().bpm * (D.slow || 1); k = -B.music.toBeat() / beat; /* starts right on the beat */
@@ -44,9 +55,9 @@
       k += dt / beat;
       if (leaving) { if ((amp -= dt / .15) <= 0) P.on = false; return; }
       while (said < D.voice.length && D.voice[said][0] <= k) { var v = D.voice[said++]; B.sound[v[2] || 'mip'](v[1]); }
-      while (hearts < (B.reduced ? 3 : 10) && k > hearts * (B.reduced ? 1.2 : .36)) { hearts++; heart(); }
+      while (hearts < (D.hearts || (B.reduced ? 3 : 10)) && k > (D.late || 0) + hearts * (D.hearts ? .2 : B.reduced ? 1.2 : .36)) { hearts++; heart(); }
       pair.a.feel('happy', .4); pair.b.feel('happy', .4);
-      if (k >= 4) P.on = false;
+      if (k >= (D.len || 4)) P.on = false;
     };
     P.draw = function (ctx) {
       if (!P.on || B.reduced) return pair.draw(ctx);
