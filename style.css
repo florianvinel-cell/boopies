@@ -121,3 +121,9 @@ button.label:focus-visible{outline:3px solid #7A1017;outline-offset:-6px;box-sha
   #tuto p{font-size:17px;padding:8px 14px}
 }
 body:has(.veil) #tuto{visibility:hidden}
+
+/* points at the browser's own menu, top right (Chrome on Android) */
+.arrow-menu{position:fixed;z-index:60;top:calc(8px + var(--sat,0px));right:12px;width:44px;height:64px;pointer-events:none;background:#FFD98A;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));
+  clip-path:polygon(50% 0,100% 42%,68% 42%,68% 100%,32% 100%,32% 42%,0 42%);animation:pointe 1s ease-in-out infinite}
+@keyframes pointe{50%{transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.arrow-menu{animation:none}}
