@@ -8,3 +8,4 @@ Petite app anti-stress : trois mini-jeux et une collection de peluches aimantée
 - On ne peut perdre à aucun jeu, et chaque jeu a son tutoriel. Tout doit être faisable : `node tests/levels.mjs` pour les niveaux de Retrouvailles.
 - La progression est dans le navigateur (`localStorage`, clés `boopies.*`) : ne jamais casser une sauvegarde existante.
 - Interface en français, tutoiement, phrases courtes.
+- Publier : `git push origin main main:gh-pages`. GitHub Pages sert la branche `gh-pages`, qui doit toujours être identique à `main`.
