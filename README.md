@@ -10,6 +10,7 @@ La page d’accueil, c’est **Clac !** : on joue tout de suite. Les autres jeux
 - **Retrouvailles** : lance Caramel vers Coton, en rebondissant sur les coussins, pour les réunir. 12 niveaux, puis un niveau de plus chaque jour.
 - **Le goûter** : glisse le doigt pour déplacer les deux hamsters, et attrape les brocolis et les graines. Trois niveaux : Petite faim, Bon appétit, Grand festin, puis un niveau de plus chaque jour.
 - **Cache-cache** : lève les coussins pour réunir les duos. Trois tailles : Petit coin, Grand canapé, Toute la maison.
+- **Méli-mélo** : échange deux copains voisins pour en aligner trois pareils, et fais descendre Coton jusqu’à Caramel. Six niveaux, sans limite de temps ni de coups.
 
 **Collection :** 16 duos, 32 Boopies. En jouant (clacs, niveaux, en-cas), on gagne des cadeaux : trois duos tirés au hasard, on en choisit un. On prend ensuite deux Boopies pour jouer à Clac.
 
@@ -41,7 +42,7 @@ Puis ouvre http://localhost:8000 dans ton navigateur.
 - `vendor/` : le moteur Kontra.js.
 - `icones/` : les icônes de l'app.
 - `manifest.webmanifest` et `sw.js` : installation et mode hors ligne.
-- `tests/` : des tests automatiques.
+- `tests/` : des tests automatiques (`node tests/melimelo.mjs` joue tous les niveaux de Méli-mélo).
 
 ## Crédits
 

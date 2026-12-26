@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var B = window.B, close = null;
-  var GAMES = [['retrouvailles', 'Retrouvailles', 'Lance l’un vers l’autre.'], ['gouter', 'Le goûter', 'À chacun son en-cas.'], ['cachette', 'Cache-cache', 'Réunis les duos.']];
+  var GAMES = [['retrouvailles', 'Retrouvailles', 'Lance l’un vers l’autre.'], ['gouter', 'Le goûter', 'À chacun son en-cas.'], ['cachette', 'Cache-cache', 'Réunis les duos.'], ['melimelo', 'Méli-mélo', 'Aligne trois copains.']];
   function fresh(id) { return (id === 'retrouvailles' || id === 'gouter') && B.jours.fresh(id); }
 
   function collection(parent) {
