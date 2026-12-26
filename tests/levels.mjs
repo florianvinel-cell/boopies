@@ -1,17 +1,19 @@
 // Brute-forces every Retrouvailles level with the game's own physics and prints
 // the least number of launches found. Also checks the daily levels (js/jours.js).
 //   node tests/levels.mjs [level] [--json]     one of the 12, or all of them
+//   node tests/levels.mjs --essai              only the trial week, Monday to Sunday
 //   node tests/levels.mjs --jours [from]       only the daily levels, from the given one (1 = first day)
 import { readFileSync } from 'node:fs';
 import { P, EASY, widest, solve } from './solveur.mjs';
 
 const days = process.argv.includes('--jours');
 const num = process.argv.slice(2).map(Number).find(n => n > 0) || 0;
+const week = process.argv.includes('--essai');
 const only = days ? 0 : num, json = process.argv.includes('--json'), out = [];
 let failed = false;
 
-function check(L, name, level) {
-  const wide = widest(L), r = solve(L);
+function check(L, name, level, depth) {
+  const wide = widest(L), r = solve(L, depth);
   if (!r.launches || wide < EASY) failed = true;
   // the path, replayed aim by aim, so a test can play it with real gestures
   out.push({ level, wide, ...r });
@@ -19,7 +21,7 @@ function check(L, name, level) {
     (r.best ? r.best.path.map(s => `[${s.angle}°, ${s.power}${s.wait ? ', attendre ' + (s.wait / 60).toFixed(1) + ' s' : ''}]`).join(' puis ') : ''));
 }
 
-if (!days) {
+if (!days && !week) {
   P.LEVELS.forEach((L, i) => {
     if (!only || only === i + 1) check(L, `Niveau ${String(i + 1).padStart(2)}`, i + 1);
   });
@@ -30,7 +32,18 @@ if (!days) {
   }
 }
 
-if (!only) {
+if (!only && !days) {
+  // the trial week: each day solvable, and never fewer launches than the day before
+  let before = 0;
+  P.WEEK.forEach((L, i) => {
+    check(L, P.DAYS[i].padEnd(8), 'essai ' + (i + 1), 7);
+    const n = out[out.length - 1].launches;
+    if (n < before) failed = true;
+    before = n;
+  });
+}
+
+if (!only && !week) {
   const sandbox = {};
   new Function('window', readFileSync(new URL('../js/jours.js', import.meta.url), 'utf8'))(sandbox);
   const J = sandbox.BoopiesJours;
