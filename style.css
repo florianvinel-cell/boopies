@@ -20,6 +20,7 @@ button.label:focus-visible{outline:3px solid #7A1017;outline-offset:-6px;box-sha
 
 .topbar{position:absolute;left:calc(10px + var(--sal));right:calc(10px + var(--sar));top:calc(8px + var(--sat));display:flex;gap:10px;justify-content:flex-end}
 .topbar .back{margin-right:auto}
+.bottom .label{position:relative}
 .bottom{position:absolute;left:0;right:0;bottom:calc(12px + var(--sab));display:flex;gap:10px;justify-content:center;align-items:center}
 
 /* home */
@@ -29,7 +30,7 @@ button.label:focus-visible{outline:3px solid #7A1017;outline-offset:-6px;box-sha
 .home header p{font-size:18px;max-width:20em;margin:4px auto 0}
 .stage{flex:1;align-self:stretch;min-height:0}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,380px)}
-.menu button{display:block;width:100%;text-align:center;padding:9px 10px;text-wrap:balance}
+.menu button{position:relative;display:block;width:100%;text-align:center;padding:9px 10px;text-wrap:balance}
 .menu button b{display:block;font-weight:900;font-size:19px}
 .menu button span{display:block;font-weight:500;font-size:15px}
 .menu button:nth-child(2){transform:rotate(.7deg)}
@@ -46,7 +47,7 @@ button.label:focus-visible{outline:3px solid #7A1017;outline-offset:-6px;box-sha
 .home .col-entry{position:absolute;top:calc(8px + var(--sat));left:calc(10px + var(--sal));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 15px;line-height:1}
 .col-entry b{font-weight:800;font-size:16px}
 .col-entry span{font-weight:600;font-size:16px}
-.col-entry .dot{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#F2B431;border:2px dashed #7A1017;box-shadow:0 0 0 3px var(--cream)}
+.menu .dot,.bottom .dot,.col-entry .dot{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#F2B431;border:2px dashed #7A1017;box-shadow:0 0 0 3px var(--cream)}
 .col{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:calc(64px + var(--sat))}
 .col-stage{position:relative;flex:0 0 clamp(150px,30%,300px);margin:0 var(--sar) 0 var(--sal)}
 .col-names{position:absolute;left:0;right:0;text-align:center;font-weight:800;font-size:18px;color:var(--cream);text-shadow:0 2px 6px rgba(70,0,0,.7)}
@@ -145,3 +146,12 @@ body:has(.veil) #tuto{visibility:hidden}
   clip-path:polygon(50% 0,100% 42%,68% 42%,68% 100%,32% 100%,32% 42%,0 42%);animation:pointe 1s ease-in-out infinite}
 @keyframes pointe{50%{transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.arrow-menu{animation:none}}
+
+/* les niveaux du jour */
+.jours{display:flex;flex-direction:column;gap:14px}
+.jours .choice{display:block;padding:10px 14px}
+.jours strong{display:block;font-weight:900;font-size:20px}
+.jours span{display:block;font-weight:500;font-size:16px}
+.past{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
+.past .label,.panel .past .label{width:auto;padding:8px 0;font-size:15px}
+.levels .past .label{padding:8px 0}

@@ -9,6 +9,9 @@
     { name: 'Bon appétit', text: 'Plus vite, et parfois deux à la fois.', fall: [2.8, 2.1], gap: [1.15, .8], duo: .25, sway: 0 },
     { name: 'Grand festin', text: 'Ça tombe vite, et ça se balance.', fall: [2.4, 1.7], gap: [.95, .68], duo: .35, sway: 1 }
   ];
+  var spawned;
+  /* level: 1 to 3, or 100 + i for the level of day i */
+  function def(n) { return n >= 100 ? B.jours.level('gouter', n - 100) : LEVELS[n - 1]; }
   var r, x0, x1, px, target, swapped, spin, a, b, snacks, bits, t, spawnT, scores, bellies, over, overT, finger, keys, wasTuto, lastKind, sinceHeart, lastX, clock, movedBy, level, sprites = {};
 
   function play() {
@@ -46,7 +49,7 @@
 
   function reset() {
     snacks = []; bits = []; t = 0; spawnT = .5; scores = { broccoli: 0, seed: 0 }; bellies = { coton: 0, caramel: 0 };
-    over = false; overT = 0; lastKind = ''; sinceHeart = 0; lastX = null; movedBy = 0;
+    over = false; overT = 0; spawned = 0; lastKind = ''; sinceHeart = 0; lastX = null; movedBy = 0;
     swapped = false; spin = 1;
     a.mood = b.mood = 'calm'; a.moodT = b.moodT = 0;
   }
@@ -56,14 +59,17 @@
   }
   /* one snack at a time, or a duo one pair-width apart: everything can be caught */
   function nextSnack() {
-    var u = Math.min(1, t / TIME), kind, L = LEVELS[level - 1];
+    var u = Math.min(1, t / TIME), kind, L = def(level), k = spawned++;
     var fall = L.fall[0] + (L.fall[1] - L.fall[0]) * u, gap = L.gap[0] + (L.gap[1] - L.gap[0]) * u;
     var duo = t > 5 && Math.random() < L.duo;
     if (!duo && ++sinceHeart > 9 && Math.random() < .25) { kind = 'heart'; sinceHeart = 0; }
-    else kind = Math.random() < (lastKind === 'broccoli' ? .3 : .7) ? 'broccoli' : 'seed';
+    else kind = Math.random() < (L.brocoli !== undefined ? L.brocoli : lastKind === 'broccoli' ? .3 : .7) ? 'broccoli' : 'seed';
     lastKind = kind;
     var l = lo(), w = hi() - l, x = l + Math.random() * w;
+    if (L.forme === 'slalom') x = l + w * ((k % 2 ? .72 : .12) + Math.random() * .16);
+    else if (L.forme === 'vague') x = l + w * (.5 + .48 * Math.sin(k * .7));
     if (lastX !== null) x = B.clamp(x, lastX - w * .6, lastX + w * .6);
+    if (L.forme === 'rafales') gap *= k % 3 === 2 ? 2 : .75;
     lastX = x;
     if (duo) { /* either way round: this is where swapping sides is needed */
       spawn('broccoli', x + (kind === 'broccoli' ? -1 : 1) * half(), fall);
@@ -116,7 +122,8 @@
     B.sound.win();
   }
   function bestKey(n) { return 'gouter.best' + (n > 1 ? n : ''); }
-  function best0(n) { return B.store.get(bestKey(n), 0) | 0; }
+  function best0(n) { return n >= 100 ? B.jours.best('gouter', n - 100) : B.store.get(bestKey(n), 0) | 0; }
+  function saveBest(n, v) { if (n >= 100) B.jours.record('gouter', n - 100, v); else B.store.set(bestKey(n), v); }
   function picker() {
     var close, list = document.createElement('div');
     list.className = 'levels'; level = 0; reset();
@@ -126,12 +133,31 @@
       B.ui.el('span', '', L.text, b);
       if (best) B.ui.el('span', 'best', 'Record : ' + best, b);
     });
+    var days = B.jours.count();
+    function choose(i) { close(); level = 100 + i; reset(); }
+    if (days) {
+      var i = days - 1, D = B.jours.level('gouter', i), got = best0(100 + i);
+      var today = B.ui.button('', function () { choose(i); }, 'choice primary', list);
+      B.ui.el('strong', '', 'Niveau du jour : ' + D.name, today);
+      B.ui.el('span', '', B.jours.label(i) + '. ' + D.text, today);
+      if (got) B.ui.el('span', 'best', 'Record : ' + got, today);
+      list.insertBefore(today, list.firstChild);
+    }
+    if (days > 1) {
+      B.ui.el('p', '', 'Les jours d’avant', list);
+      var past = B.ui.el('div', 'past', null, list);
+      for (var j = days - 2; j >= 0; j--) (function (j) {
+        var b = B.ui.button(B.jours.short(j), function () { choose(j); }, '', past), rec = best0(100 + j);
+        if (rec) b.style.backgroundColor = '#FFD98A';
+        b.setAttribute('aria-label', 'Niveau du ' + B.jours.label(j) + ', ' + B.jours.level('gouter', j).name + (rec ? ', record : ' + rec : ''));
+      })(j);
+    }
     close = B.ui.panel({ title: 'Quelle faim ?', content: list, buttons: [{ text: 'Retour', onClick: function () { B.go('home'); } }] });
   }
   function endPanel() {
     var total = scores.broccoli + scores.seed, best = best0(level), record = Math.max(total, best);
     B.collection.addSnacks(total); /* before the best is saved: the first total starts from the bests */
-    B.store.set(bestKey(level), record);
+    saveBest(level, record);
     a.feel('sleep', 0); b.feel('sleep', 0);
     function n(v, one, many) { return v + ' ' + (v > 1 ? many : one); }
     var lines = document.createElement('div');
@@ -140,7 +166,7 @@
     if (B.collection.gifts()) lines.appendChild(B.collection.banner());
     B.announce('Bien mangé ! ' + lines.textContent);
     B.ui.panel({
-      title: 'Bien mangé !', text: 'Niveau ' + level + ', ' + LEVELS[level - 1].name, content: lines,
+      title: 'Bien mangé !', text: (level >= 100 ? B.jours.label(level - 100) : 'Niveau ' + level) + ', ' + def(level).name, content: lines,
       buttons: [
         { text: 'Encore', primary: true, onClick: reset },
         { text: 'Changer de niveau', onClick: picker },
