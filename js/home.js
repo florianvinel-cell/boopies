@@ -20,7 +20,9 @@
       var nav = B.ui.el('nav', 'menu', null, root);
       GAMES.forEach(function (g) {
         var btn = B.ui.button('', function () { B.go(g[0]); }, '', nav);
-        B.ui.el('b', '', g[1], btn); B.ui.el('span', '', g[2], btn);
+        var fresh = g[0] !== 'clac' && B.jours.fresh(g[0]);
+        B.ui.el('b', '', g[1], btn); B.ui.el('span', '', fresh ? 'Nouveau niveau du jour !' : g[2], btn);
+        if (fresh) B.ui.el('i', 'dot', null, btn);
       });
       B.ui.mute(root);
       var owned = B.collection.count(), unseen = B.collection.unseen();

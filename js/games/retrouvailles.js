@@ -99,7 +99,7 @@
 
   /* ---------------- the game ---------------- */
   var ART = 42; /* drawn half height, in field units */
-  var level, L, launches, st, moving, rest, aim, tick, coton, caramel, pull, won, winT, hearts, view, layer, layerKey, bar, lvlBtn, countLbl, panelOpen;
+  var level, day, L, launches, st, moving, rest, aim, tick, coton, caramel, pull, won, winT, hearts, view, layer, layerKey, bar, lvlBtn, countLbl, panelOpen;
 
   function data() {
     var d = B.store.get('retrouvailles', null);
@@ -108,9 +108,15 @@
     return d;
   }
   function elans(n) { return n + (n > 1 ? ' élans' : ' élan'); }
+  /* n: one of the 12 levels; or day = i, the level of day i (level is then 'j' + i) */
   function load(n) {
-    var d = data(); level = n; d.current = n; B.store.set('retrouvailles', d);
-    L = LEVELS[n - 1]; launches = 0; moving = false; aim = null; tick = 0; won = false; pull = null; winT = 0; hearts = []; layerKey = '';
+    var d = data(); day = null; level = n; d.current = n; B.store.set('retrouvailles', d);
+    setup(LEVELS[n - 1]);
+  }
+  function loadDay(i) { day = i; level = 'j' + i; setup(B.jours.level('retrouvailles', i)); }
+  function replay() { if (day === null) load(level); else loadDay(day); }
+  function setup(def) {
+    L = def; launches = 0; moving = false; aim = null; tick = 0; won = false; pull = null; winT = 0; hearts = []; layerKey = '';
     coton = B.life('coton'); caramel = B.life('caramel');
     coton.r = caramel.r = ART;
     coton.x = L.coton[0]; coton.y = L.coton[1]; caramel.x = L.caramel[0]; caramel.y = L.caramel[1];
@@ -118,8 +124,10 @@
     hud();
   }
   function hud() {
-    lvlBtn.textContent = 'Niveau ' + level;
-    lvlBtn.setAttribute('aria-label', 'Niveau ' + level + ', choisir un niveau');
+    var name = day === null ? 'Niveau ' + level : 'Jour ' + B.jours.short(day);
+    lvlBtn.textContent = name;
+    lvlBtn.setAttribute('aria-label', name + ', choisir un niveau');
+    if (B.jours.fresh('retrouvailles') && day !== B.jours.count() - 1) B.ui.el('i', 'dot', null, lvlBtn);
     countLbl.textContent = elans(launches);
   }
   function layout() {
@@ -208,7 +216,7 @@
     c.setLineDash([]);
     (L.velcro || []).forEach(function (v) { drawVelcro(c, v); });
     (L.cushions || []).forEach(function (q) { drawCushion(c, q[0], q[1], q[2], q[3], ['#C2533F', '#F2C9A0']); });
-    (L.buttons || []).forEach(function (q, i) { drawButton(c, q[0], q[1], q[2], BTN[(i + level) % 3]); });
+    (L.buttons || []).forEach(function (q, i) { drawButton(c, q[0], q[1], q[2], BTN[(i + (day === null ? level : day)) % 3]); });
   }
 
   /* ---- play ---- */
@@ -230,10 +238,15 @@
     if (coton.x + side * dx > W - 28 || coton.x + side * dx < 28) side = -side;
     pull = { x: caramel.x, y: caramel.y, tx: coton.x + side * dx, side: side };
     coton.feel('surprise', .6);
-    var d = data(), b = d.best[level];
-    if (!b || launches < b) d.best[level] = launches;
-    if (level < 12) { d.reached = Math.max(d.reached, level + 1); d.current = level + 1; }
-    B.store.set('retrouvailles', d);
+    if (day !== null) { /* apart from the 12: daily wins never touch the old save */
+      var old = B.jours.best('retrouvailles', day);
+      if (!old || launches < old) B.jours.record('retrouvailles', day, launches);
+    } else {
+      var d = data(), b = d.best[level];
+      if (!b || launches < b) d.best[level] = launches;
+      if (level < 12) { d.reached = Math.max(d.reached, level + 1); d.current = level + 1; }
+      B.store.set('retrouvailles', d);
+    }
     B.collection.check();
   }
   function clac() {
@@ -246,8 +259,11 @@
   function winPanel() {
     panelOpen = true;
     B.tuto.stop();
-    var best = data().best[level], last = level === 12;
-    var buttons = last ? [
+    var best = day === null ? data().best[level] : B.jours.best('retrouvailles', day), last = level === 12;
+    var buttons = day !== null ? [
+      { text: 'Choisir un niveau', primary: true, onClick: picker },
+      { text: 'Recommencer', onClick: function () { panelOpen = false; replay(); } }
+    ] : last ? [
       { text: 'Choisir un niveau', primary: true, onClick: picker },
       { text: 'Recommencer', onClick: function () { panelOpen = false; load(12); } }
     ] : [
@@ -268,6 +284,24 @@
   function picker() {
     var d = data(), grid = document.createElement('div'), close;
     panelOpen = true; aim = null;
+    var box = document.createElement('div'), n = B.jours.count();
+    box.className = 'jours';
+    function goDay(i, b) { close(); panelOpen = false; loadDay(i); }
+    if (n) {
+      var today = B.ui.button('', function () { goDay(n - 1); }, 'choice primary', box), got = B.jours.best('retrouvailles', n - 1);
+      B.ui.el('strong', '', 'Niveau du jour', today);
+      B.ui.el('span', '', B.jours.label(n - 1) + (got ? ', réussi en ' + elans(got) : ''), today);
+    }
+    box.appendChild(grid);
+    if (n > 1) {
+      B.ui.el('p', '', 'Les jours d’avant', box);
+      var past = B.ui.el('div', 'past', null, box);
+      for (var i = n - 2; i >= 0; i--) (function (i) {
+        var b = B.ui.button(B.jours.short(i), function () { goDay(i); }, '', past), best = B.jours.best('retrouvailles', i);
+        if (best) b.style.backgroundColor = '#FFD98A';
+        b.setAttribute('aria-label', 'Niveau du ' + B.jours.label(i) + (best ? ', meilleur : ' + elans(best) : ''));
+      })(i);
+    }
     grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px';
     LEVELS.forEach(function (x, i) {
       var n = i + 1, b = B.ui.button(String(n), function () { close(); panelOpen = false; load(n); }, '', grid);
@@ -276,7 +310,10 @@
       else if (d.best[n]) b.style.backgroundColor = '#FFD98A';
       b.setAttribute('aria-label', 'Niveau ' + n + (n > d.reached ? ', pas encore ouvert' : d.best[n] ? ', meilleur : ' + elans(d.best[n]) : ''));
     });
-    close = B.ui.panel({ title: 'Les niveaux', content: grid, buttons: [{ text: 'Fermer', onClick: function () { panelOpen = false; if (won) load(level < 12 ? level + 1 : 12); } }] });
+    close = B.ui.panel({ title: 'Les niveaux', content: box, buttons: [{ text: 'Fermer', onClick: function () {
+      panelOpen = false;
+      if (won) { if (day === null) load(level < 12 ? level + 1 : 12); else replay(); }
+    } }] });
   }
 
   function aimGesture() {
@@ -300,12 +337,15 @@
       bar = B.ui.el('div', 'bottom');
       lvlBtn = B.ui.button('', picker, 'small', bar);
       countLbl = B.ui.label('', 'small', bar); countLbl.setAttribute('role', 'status');
-      B.ui.button('Recommencer', function () { load(level); }, 'small', bar);
+      B.ui.button('Recommencer', replay, 'small', bar);
       var d = data();
       load(B.store.get('tuto.retrouvailles', false) ? d.current : 1);
       layout();
-      B.tuto.run('retrouvailles', steps());
+      var ran = B.tuto.run('retrouvailles', steps());
       B.tuto.hint(aimGesture);
+      /* a new daily level: offered once a day, never over the tutorial */
+      var n = B.jours.count();
+      if (!ran && B.jours.fresh('retrouvailles') && B.store.get('jours.vu', -1) !== n) { B.store.set('jours.vu', n); picker(); }
     },
     resize: function () { if (L) { layout(); layerKey = ''; } },
     exit: function () { bar = null; layer = null; aim = null; L = null; },
@@ -408,7 +448,7 @@
     },
     state: function () {
       var c = screen(coton.x, coton.y), m = screen(caramel.x, caramel.y);
-      return { level: level, tick: tick, launches: launches, moving: moving, won: won, panel: panelOpen, tuto: B.tuto.step(), scale: view.s, field: { x: view.x, y: view.y }, coton: c, caramel: m, at: { x: caramel.x, y: caramel.y }, aiming: !!aim };
+      return { level: level, day: day, tick: tick, launches: launches, moving: moving, won: won, panel: panelOpen, tuto: B.tuto.step(), scale: view.s, field: { x: view.x, y: view.y }, coton: c, caramel: m, at: { x: caramel.x, y: caramel.y }, aiming: !!aim };
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
