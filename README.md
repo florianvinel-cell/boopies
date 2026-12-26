@@ -8,6 +8,7 @@ Une petite app anti-stress avec deux hamsters en peluche inséparables.
 - **Retrouvailles** : lance Caramel vers Coton, en rebondissant sur les coussins, pour les réunir. 12 niveaux, puis un niveau de plus chaque jour.
 - **Le goûter** : glisse le doigt pour déplacer les deux hamsters, et attrape les brocolis et les graines. Trois niveaux : Petite faim, Bon appétit, Grand festin, puis un niveau de plus chaque jour.
 - **Cache-cache** : lève les coussins pour réunir les duos. Trois tailles : Petit coin, Grand canapé, Toute la maison.
+- **Mini-golf** : tire en arrière et lâche, Caramel roule en boule jusqu’à Coton. 9 trous, autant de coups que tu veux.
 
 **Collection :** 16 duos, 32 Boopies. En jouant (clacs, niveaux, en-cas), on gagne des cadeaux : trois duos tirés au hasard, on en choisit un. On prend ensuite deux Boopies pour jouer à Clac.
 

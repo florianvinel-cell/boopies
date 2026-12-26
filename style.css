@@ -34,6 +34,8 @@ button.label:focus-visible{outline:3px solid #7A1017;outline-offset:-6px;box-sha
 .menu button b{display:block;font-weight:900;font-size:19px}
 .menu button span{display:block;font-weight:500;font-size:15px}
 .menu button:nth-child(2){transform:rotate(.7deg)}
+.menu button:last-child:nth-child(odd){grid-column:1/-1}
+@media (orientation:portrait) and (max-height:700px){.menu{gap:10px}.menu button{padding:7px 8px}.menu button b{font-size:18px}.menu button span{font-size:14px;line-height:1.2}}
 .home .mute{position:absolute;top:calc(8px + var(--sat));right:calc(10px + var(--sar))}
 @media (orientation:landscape) and (max-height:600px){
   .home{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:12px}
