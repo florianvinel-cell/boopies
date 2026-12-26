@@ -1,6 +1,6 @@
 /* Shared API (global B, classic scripts)
  * SCENES  B.scene(name,{enter(),exit(),update(dt),render(ctx),down(p),move(p),up(p),resize(),state()}); B.go(name).
- *   Names: home, clac, retrouvailles, gouter, collection. Canvas is in CSS px (B.w, B.h, B.dpr); render must paint the whole screen.
+ *   Names: home, clac, retrouvailles, gouter, cachette, collection. Canvas is in CSS px (B.w, B.h, B.dpr); render must paint the whole screen.
  *   enter() builds its HTML; B.go() clears B.ui.root and the tuto itself. resize() is called after enter and on resize.
  * INPUT   p={id,x,y,t(ms)}; pointercancel/blur/panel all arrive as up(p) with p.cancel. B.held() = number of pointers down.
  * HELPERS B.clamp(v,a,b), B.reduced, B.store.get(key,def)/set(key,val) (prefix "boopies."), B.insets {top,right,bottom,left},

@@ -28,10 +28,10 @@ button.label:focus-visible{outline:3px solid #7A1017;outline-offset:-6px;box-sha
 .home h1{font-weight:900;font-size:clamp(52px,17vw,88px);line-height:1}
 .home header p{font-size:18px;max-width:20em;margin:4px auto 0}
 .stage{flex:1;align-self:stretch;min-height:0}
-.menu{display:flex;flex-direction:column;gap:12px;width:min(100%,380px)}
-.menu button{display:block;width:100%;text-align:center;padding:9px 16px}
-.menu button b{display:block;font-weight:900;font-size:21px}
-.menu button span{display:block;font-weight:500;font-size:16px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,380px)}
+.menu button{display:block;width:100%;text-align:center;padding:9px 10px;text-wrap:balance}
+.menu button b{display:block;font-weight:900;font-size:19px}
+.menu button span{display:block;font-weight:500;font-size:15px}
 .menu button:nth-child(2){transform:rotate(.7deg)}
 .home .mute{position:absolute;top:calc(8px + var(--sat));right:calc(10px + var(--sar))}
 @media (orientation:landscape) and (max-height:600px){

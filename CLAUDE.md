@@ -1,6 +1,6 @@
 # Boopies
 
-Petite app anti-stress : trois mini-jeux et une collection de peluches aimantées. En ligne : https://florianvinel-cell.github.io/boopies/
+Petite app anti-stress : des mini-jeux (un nouveau par semaine, à l’essai) et une collection de peluches aimantées. En ligne : https://florianvinel-cell.github.io/boopies/
 
 - Fichiers statiques, sans étape de construction. Lire `README.md`, puis l'en-tête de `js/core.js` (l'API commune).
 - Dépôt et page **publics** : aucun prénom, aucune photo, rien de personnel.

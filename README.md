@@ -2,11 +2,12 @@
 
 Une petite app anti-stress avec deux hamsters en peluche inséparables.
 
-**Trois mini-jeux :**
+**Les mini-jeux :**
 
 - **Clac !** : écarte-les, puis lâche. Ils se rejoignent avec un petit clac, et chaque clac brode un motif sur la couverture. Le compteur de clacs ne s'arrête jamais, et tous les 10 clacs, ils ont une petite réaction, et tous les 50, ils dansent. Sur l'accueil, ils réagissent à chaque clac.
 - **Retrouvailles** : lance Caramel vers Coton, en rebondissant sur les coussins, pour les réunir. 12 niveaux.
 - **Le goûter** : glisse le doigt pour déplacer les deux hamsters, et attrape les brocolis et les graines. Trois niveaux : Petite faim, Bon appétit, Grand festin.
+- **Cache-cache** : lève les coussins pour réunir les duos. Trois tailles : Petit coin, Grand canapé, Toute la maison.
 
 **Collection :** 16 duos, 32 Boopies. En jouant (clacs, niveaux, en-cas), on gagne des cadeaux : trois duos tirés au hasard, on en choisit un. On prend ensuite deux Boopies pour jouer à Clac.
 
@@ -31,7 +32,7 @@ Puis ouvre http://localhost:8000 dans ton navigateur.
 
 - `index.html` : la page, et l'enregistrement du mode hors ligne.
 - `style.css` : l'habillage (tissu, étiquettes cousues).
-- `js/` : le jeu. `core.js` (boucle, écran, saisie), `boopie.js` (dessin et aimant), `games/` (les trois jeux), et le reste.
+- `js/` : le jeu. `core.js` (boucle, écran, saisie), `boopie.js` (dessin et aimant), `games/` (les jeux), et le reste.
 - `js/music.js` et `musique/boite-a-musique.mp3` : la musique, « Cute tune », tirée de [4 Music Box Tracks](https://opengameart.org/node/136996) par Aureolus_Omicron (CC0). Les clacs chantent dans l'accord qui joue.
 - `fonts/` : la police Grandstander.
 - `vendor/` : le moteur Kontra.js.

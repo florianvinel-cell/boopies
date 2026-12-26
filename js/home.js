@@ -1,4 +1,4 @@
-/* Home: title, the two live Boopies (same magnet as Clac), three games. */
+/* Home: title, the two live Boopies (same magnet as Clac), the games. */
 (function () {
   'use strict';
   var B = window.B, pair = null, stage = null, party = null, clacs = 0, VOICE = 5;
@@ -8,7 +8,7 @@
     return { x0: Math.max(r * .85, s.left), x1: Math.min(B.w - r * .85, s.right), y0: s.top + r * 1.05, y1: s.bottom - r * .98 };
   }
   function radius() { var s = rect(); return B.clamp(Math.min(s.height * .36, s.width * .22), 34, 130); }
-  var GAMES = [['clac', 'Clac !', 'Écarte-les, puis lâche.'], ['retrouvailles', 'Retrouvailles', 'Lance l’un vers l’autre.'], ['gouter', 'Le goûter', 'À chacun son en-cas.']];
+  var GAMES = [['clac', 'Clac !', 'Écarte-les, puis lâche.'], ['retrouvailles', 'Retrouvailles', 'Lance l’un vers l’autre.'], ['gouter', 'Le goûter', 'À chacun son en-cas.'], ['cachette', 'Cache-cache', 'Réunis les duos.']];
 
   B.scene('home', {
     enter: function () {
