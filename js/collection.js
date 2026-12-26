@@ -147,7 +147,7 @@
     if (!two) { if (after) after(null); return; }
     var box = document.createElement('div'), more = gifts(); box.className = 'welcome'; faces(two, 104, box);
     B.sound.win(); B.sound.mip(0); setTimeout(function () { B.sound.mip(1); }, 180);
-    var buttons = [{ text: 'Jouer avec eux à Clac !', primary: !more, onClick: function () { choosePair(two); B.go('clac'); } },
+    var buttons = [{ text: 'Jouer avec eux à Clac !', primary: !more, onClick: function () { choosePair(two); B.go('home'); } },
       { text: 'Continuer', onClick: function () { if (after) after(two); } }];
     if (more) buttons.unshift({ text: 'Ouvrir le cadeau suivant', primary: true, onClick: function () { offer(function (next) { if (after) after(next || two); }); } });
     B.ui.panel({ title: names2(two), text: 'Ils rejoignent ta collection.', content: box, buttons: buttons });
@@ -281,7 +281,7 @@
       var bag = B.ui.el('div', 'col-bag', null, list);
       left.forEach(function (two) { face(portrait(52, 56, bag), two[0], true); });
     }
-    B.ui.button('Jouer à Clac !', function () { B.go('clac'); }, 'col-play', B.ui.el('div', 'col-foot', null, side));
+    B.ui.button('Jouer à Clac !', function () { B.go('home'); }, 'col-play', B.ui.el('div', 'col-foot', null, side));
     select();
   }
 
