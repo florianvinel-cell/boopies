@@ -1,10 +1,11 @@
 // Brute-forces every Retrouvailles level with the game's own physics and prints
 // the least number of launches found. Also checks the daily levels (js/jours.js).
 //   node tests/levels.mjs [level] [--json]     one of the 12, or all of them
-//   node tests/levels.mjs --essai              only the trial week, Monday to Sunday
+//   node tests/levels.mjs --essai              only the model week, Monday to Sunday (tests/semaine.mjs)
 //   node tests/levels.mjs --jours [from]       only the daily levels, from the given one (1 = first day)
 import { readFileSync } from 'node:fs';
 import { P, EASY, widest, solve } from './solveur.mjs';
+import { WEEK, DAYS } from './semaine.mjs';
 
 const days = process.argv.includes('--jours');
 const num = process.argv.slice(2).map(Number).find(n => n > 0) || 0;
@@ -33,10 +34,10 @@ if (!days && !week) {
 }
 
 if (!only && !days) {
-  // the trial week: each day solvable, and never fewer launches than the day before
+  // the model week: each day solvable, and never fewer launches than the day before
   let before = 0;
-  P.WEEK.forEach((L, i) => {
-    check(L, P.DAYS[i].padEnd(8), 'essai ' + (i + 1), 7);
+  WEEK.forEach((L, i) => {
+    check(L, DAYS[i].padEnd(8), 'essai ' + (i + 1), 7);
     const n = out[out.length - 1].launches;
     if (n < before) failed = true;
     before = n;

@@ -22,18 +22,7 @@
     { coton: [180, 225], caramel: [180, 590], buttons: [[180, 105, 24], [266, 160, 22], [262, 290, 22], [98, 290, 22], [94, 160, 22]], cushions: [[180, 345, 130, 30], [55, 455, 110, 32], [305, 455, 110, 32]], sliders: [[180, 515, 80, 30, 40, 0, 7]] }
   ];
 
-  /* a week to try, Monday to Sunday: more launches each day, and from Thursday smaller Boopies.
-     size 1 = the field above; size .8 = a field 1/.8 times bigger, shown in the same place. */
-  var DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-  var WEEK = [
-    { coton: [100, 110], caramel: [260, 560], cushions: [[105, 330, 210, 36]], buttons: [[285, 200, 30]] },
-    { coton: [90, 100], caramel: [90, 560], cushions: [[123, 230, 245, 34], [238, 410, 245, 34]] },
-    { coton: [270, 90], caramel: [270, 570], cushions: [[235, 205, 250, 34], [125, 330, 250, 34], [235, 455, 250, 34]] },
-    { size: .8, coton: [100, 710], caramel: [350, 710], cushions: [[225, 490, 34, 620], [395, 580, 110, 34], [280, 430, 110, 34], [400, 280, 100, 34], [50, 360, 100, 34], [170, 540, 110, 34]], velcro: [[225, 90, 90, 100]] },
-    { size: .8, coton: [90, 85], caramel: [360, 730], cushions: [[163, 180, 325, 34], [288, 295, 325, 34], [163, 410, 325, 34], [288, 525, 325, 34], [163, 640, 325, 34]] },
-    { size: 2 / 3, coton: [450, 90], caramel: [450, 880], cushions: [[345, 190, 390, 34], [195, 340, 390, 34], [345, 490, 390, 34], [195, 640, 390, 34], [345, 790, 390, 34]], buttons: [[65, 265, 28], [475, 565, 28]] },
-    { size: 2 / 3, coton: [80, 90], caramel: [80, 880], cushions: [[200, 180, 400, 34], [340, 310, 400, 34], [200, 440, 400, 34], [340, 570, 400, 34], [200, 700, 400, 34], [350, 820, 380, 34]], velcro: [[480, 245, 100, 90], [60, 375, 100, 90], [480, 505, 100, 90], [60, 635, 100, 90]] }
-  ];
+  /* size 1 = the field above; size .8 = a field 1/.8 times bigger, shown in the same place, so smaller Boopies */
   function sizeOf(L) { return L.size || 1; }
   function widthOf(L) { return Math.round(W / sizeOf(L)); }
   function heightOf(L) { return Math.round(H / sizeOf(L)); }
@@ -109,7 +98,7 @@
     }
     return { win: ev === 'win', x: st.x, y: st.y, tick: st.tick, path: path, bounce: first };
   }
-  var Puzzle = { W: W, H: H, R: R, MAGNET: MAGNET, PULL: PULL, LEVELS: LEVELS, WEEK: WEEK, DAYS: DAYS, widthOf: widthOf, heightOf: heightOf, pullOf: pullOf, launch: launch, step: step, run: run, sliderAt: sliderAt };
+  var Puzzle = { W: W, H: H, R: R, MAGNET: MAGNET, PULL: PULL, LEVELS: LEVELS, widthOf: widthOf, heightOf: heightOf, pullOf: pullOf, launch: launch, step: step, run: run, sliderAt: sliderAt };
   root.BoopiesPuzzle = Puzzle;
 
   var B = root.B;
@@ -117,7 +106,7 @@
 
   /* ---------------- the game ---------------- */
   var ART = 42; /* drawn half height, in field units */
-  var level, day, trial, L, launches, st, moving, rest, aim, tick, coton, caramel, pull, won, winT, hearts, view, layer, layerKey, bar, lvlBtn, countLbl, panelOpen;
+  var level, day, L, launches, st, moving, rest, aim, tick, coton, caramel, pull, won, winT, hearts, view, layer, layerKey, bar, lvlBtn, countLbl, panelOpen;
 
   function data() {
     var d = B.store.get('retrouvailles', null);
@@ -128,13 +117,11 @@
   function elans(n) { return n + (n > 1 ? ' élans' : ' élan'); }
   /* n: one of the 12 levels; or day = i, the level of day i (level is then 'j' + i) */
   function load(n) {
-    var d = data(); day = null; trial = null; level = n; d.current = n; B.store.set('retrouvailles', d);
+    var d = data(); day = null; level = n; d.current = n; B.store.set('retrouvailles', d);
     setup(LEVELS[n - 1]);
   }
-  function loadWeek(i) { trial = i; day = null; level = 'e' + i; setup(WEEK[i]); }
-  function trialBest() { var v = B.store.get('essai.retrouvailles', null); return v && typeof v === 'object' ? v : {}; }
-  function loadDay(i) { trial = null; day = i; level = 'j' + i; setup(B.jours.level('retrouvailles', i)); }
-  function replay() { if (trial !== null) loadWeek(trial); else if (day === null) load(level); else loadDay(day); }
+  function loadDay(i) { day = i; level = 'j' + i; setup(B.jours.level('retrouvailles', i)); }
+  function replay() { if (day === null) load(level); else loadDay(day); }
   function setup(def) {
     L = def; launches = 0; moving = false; aim = null; tick = 0; won = false; pull = null; winT = 0; hearts = []; layerKey = '';
     coton = B.life('coton'); caramel = B.life('caramel');
@@ -145,7 +132,7 @@
     hud();
   }
   function hud() {
-    var name = trial !== null ? DAYS[trial] : day === null ? 'Niveau ' + level : 'Jour ' + B.jours.short(day);
+    var name = day === null ? 'Niveau ' + level : 'Jour ' + B.jours.short(day);
     lvlBtn.textContent = name;
     lvlBtn.setAttribute('aria-label', name + ', choisir un niveau');
     if (B.jours.fresh('retrouvailles') && day !== B.jours.count() - 1) B.ui.el('i', 'dot', null, lvlBtn);
@@ -238,7 +225,7 @@
     c.setLineDash([]);
     (L.velcro || []).forEach(function (v) { drawVelcro(c, v); });
     (L.cushions || []).forEach(function (q) { drawCushion(c, q[0], q[1], q[2], q[3], ['#C2533F', '#F2C9A0']); });
-    (L.buttons || []).forEach(function (q, i) { drawButton(c, q[0], q[1], q[2], BTN[(i + (trial !== null ? trial : day === null ? level : day)) % 3]); });
+    (L.buttons || []).forEach(function (q, i) { drawButton(c, q[0], q[1], q[2], BTN[(i + (day === null ? level : day)) % 3]); });
   }
 
   /* ---- play ---- */
@@ -260,10 +247,7 @@
     if (coton.x + side * dx > W - 28 || coton.x + side * dx < 28) side = -side;
     pull = { x: caramel.x, y: caramel.y, tx: coton.x + side * dx, side: side };
     coton.feel('surprise', .6);
-    if (trial !== null) { /* apart from everything else */
-      var t = trialBest();
-      if (!t[trial] || launches < t[trial]) { t[trial] = launches; B.store.set('essai.retrouvailles', t); }
-    } else if (day !== null) { /* apart from the 12: daily wins never touch the old save */
+    if (day !== null) { /* apart from the 12: daily wins never touch the old save */
       var old = B.jours.best('retrouvailles', day);
       if (!old || launches < old) B.jours.record('retrouvailles', day, launches);
     } else {
@@ -284,12 +268,8 @@
   function winPanel() {
     panelOpen = true;
     B.tuto.stop();
-    var best = trial !== null ? trialBest()[trial] : day === null ? data().best[level] : B.jours.best('retrouvailles', day), last = level === 12;
-    var next = trial !== null && trial < WEEK.length - 1 ? trial + 1 : null;
-    var buttons = trial !== null ? [
-      next !== null ? { text: DAYS[next], primary: true, onClick: function () { panelOpen = false; loadWeek(next); } } : { text: 'Choisir un niveau', primary: true, onClick: picker },
-      { text: 'Recommencer', onClick: function () { panelOpen = false; replay(); } }
-    ] : day !== null ? [
+    var best = day === null ? data().best[level] : B.jours.best('retrouvailles', day), last = level === 12;
+    var buttons = day !== null ? [
       { text: 'Choisir un niveau', primary: true, onClick: picker },
       { text: 'Recommencer', onClick: function () { panelOpen = false; replay(); } }
     ] : last ? [
@@ -321,13 +301,6 @@
       B.ui.el('strong', '', 'Niveau du jour', today);
       B.ui.el('span', '', B.jours.label(n - 1) + (got ? ', réussi en ' + elans(got) : ''), today);
     }
-    B.ui.el('p', '', 'La semaine d’essai', box);
-    var week = B.ui.el('div', 'past', null, box), tried = trialBest();
-    WEEK.forEach(function (x, i) {
-      var b = B.ui.button(DAYS[i].slice(0, 3), function () { close(); panelOpen = false; loadWeek(i); }, '', week);
-      if (tried[i]) b.style.backgroundColor = '#FFD98A';
-      b.setAttribute('aria-label', 'Essai du ' + DAYS[i].toLowerCase() + (tried[i] ? ', meilleur : ' + elans(tried[i]) : ''));
-    });
     box.appendChild(grid);
     if (n > 1) {
       B.ui.el('p', '', 'Les jours d’avant', box);
@@ -348,7 +321,7 @@
     });
     close = B.ui.panel({ title: 'Les niveaux', content: box, buttons: [{ text: 'Fermer', onClick: function () {
       panelOpen = false;
-      if (won) { if (trial === null && day === null) load(level < 12 ? level + 1 : 12); else replay(); }
+      if (won) { if (day === null) load(level < 12 ? level + 1 : 12); else replay(); }
     } }] });
   }
 
@@ -485,7 +458,7 @@
     },
     state: function () {
       var c = screen(coton.x, coton.y), m = screen(caramel.x, caramel.y);
-      return { level: level, day: day, trial: trial, tick: tick, launches: launches, moving: moving, won: won, panel: panelOpen, tuto: B.tuto.step(), scale: view.s, field: { x: view.x, y: view.y }, coton: c, caramel: m, at: { x: caramel.x, y: caramel.y }, aiming: !!aim };
+      return { level: level, day: day, tick: tick, launches: launches, moving: moving, won: won, panel: panelOpen, tuto: B.tuto.step(), scale: view.s, field: { x: view.x, y: view.y }, coton: c, caramel: m, at: { x: caramel.x, y: caramel.y }, aiming: !!aim };
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
