@@ -48,8 +48,14 @@ if (!only && !week) {
   const sandbox = {};
   new Function('window', readFileSync(new URL('../js/jours.js', import.meta.url), 'utf8'))(sandbox);
   const J = sandbox.BoopiesJours;
+  // from the 2nd day on, the week climbs: fewest launches allowed, Monday to Sunday
+  const FEWEST = [[1, 1], [2, 2], [2, 3], [3, 4], [4, 5], [5, 5], [6, 6]];
   J.retrouvailles.forEach((L, i) => {
-    if (i + 1 >= (days ? num : 1)) check(L, `Jour ${String(i + 1).padStart(3)}`, 'jour ' + (i + 1));
+    if (i + 1 < (days ? num : 1)) return;
+    const date = new Date(Date.parse(J.debut) + i * 864e5), d = (date.getUTCDay() + 6) % 7;
+    check(L, `Jour ${String(i + 1).padStart(3)} ${DAYS[d].padEnd(8)}`, 'jour ' + (i + 1), i ? 7 : 4);
+    const n = out[out.length - 1].launches;
+    if (i && (n < FEWEST[d][0] || n > FEWEST[d][1])) { failed = true; console.error(`Jour ${i + 1} : ${n} élan(s), hors de la semaine`); }
   });
   // Le goûter: never faster than the hardest of the three levels, bursts aside
   J.gouter.forEach((L, i) => {

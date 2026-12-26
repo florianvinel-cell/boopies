@@ -7,7 +7,7 @@ La page d’accueil, c’est **Clac !** : on joue tout de suite. Les autres jeux
 **Les jeux :**
 
 - **Clac !** : écarte-les, puis lâche. Ils se rejoignent avec un petit clac, et chaque clac brode un motif sur la couverture. Le compteur de clacs ne s'arrête jamais, et à chaque clac ils ont une petite réaction, et tous les 50, ils dansent.
-- **Retrouvailles** : lance Caramel vers Coton, en rebondissant sur les coussins, pour les réunir. 12 niveaux, puis un niveau de plus chaque jour.
+- **Retrouvailles** : lance Caramel vers Coton, en rebondissant sur les coussins, pour les réunir. 12 niveaux, puis un niveau de plus chaque jour, du lundi facile (1 élan) au dimanche corsé (6 élans, petits Boopies).
 - **Le goûter** : glisse le doigt pour déplacer les deux hamsters, et attrape les brocolis et les graines. Trois niveaux : Petite faim, Bon appétit, Grand festin, puis un niveau de plus chaque jour.
 - **Cache-cache** : lève les coussins pour réunir les duos. Trois tailles : Petit coin, Grand canapé, Toute la maison.
 
