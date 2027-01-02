@@ -72,7 +72,7 @@
     if (document.hidden) return;
     used += .5;
     /* only on the home page, and never the instant one arrives there */
-    home = B.sceneName() === 'home' && !document.querySelector('.veil') ? home + .5 : 0;
+    home = B.sceneName() === 'home' && !document.querySelector('.veil') && !B.held() && !B.tuto.active ? home + .5 : 0; /* never in the middle of a game */
     if (home < 1.5 || !(deferred || used >= LONG)) return;
     if (B.store.get(KEY, false) || Date.now() - B.store.get(KEY + '.later', 0) < DAYS) return;
     clearInterval(clock); ask(); /* once per visit */

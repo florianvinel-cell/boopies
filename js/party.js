@@ -1,4 +1,4 @@
-/* Every clac on the home page: a small reaction of less than a second, at once (SMALL). In Clac !, the same every 10 clacs, and every 50 the pair dances for four beats of the music (eight for the hug), with tiny voices in tune.
+/* Every clac on the home page (Clac !): a small reaction of less than a second, at once (SMALL). Every 50 the pair dances for four beats of the music (eight for the hug), with tiny voices in tune.
    Never blocks the game: it only changes how the pair is drawn, and fades away as soon as it is touched. */
 (function () {
   'use strict';

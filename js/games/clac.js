@@ -1,8 +1,8 @@
-/* Clac !: a toy. Each clac is counted, for ever, and embroiders one motif. Past FULL motifs the oldest one makes room. */
+/* Home = Clac !: a toy, played right on the first page (the other games are behind "Mini-jeux", js/home.js). Each clac is counted, for ever, and embroiders one motif. Past FULL motifs the oldest one makes room. */
 (function () {
   'use strict';
   var B = window.B;
-  var COLORS = ['red', 'green', 'mustard', 'night'], FULL = 40, PARTY = 50, REACT = 10;
+  var COLORS = ['red', 'green', 'mustard', 'night'], FULL = 40, PARTY = 50, VOICE = 5;
   var TYPES = ['heart', 'star', 'flower', 'leaf', 'paw'];
   var THREADS = {
     red: ['#F6EADB', '#F2B431', '#F6A6B2', '#8FD6B0', '#8CC8F0', '#C9A7EB'],
@@ -10,12 +10,18 @@
     mustard: ['#FFF6E6', '#A91D22', '#1F5E46', '#2B4A8C', '#7A2F6B', '#F58FA0'],
     night: ['#F6EADB', '#F2B431', '#F6A6B2', '#8FD6B0', '#F0604D', '#8CC8F0']
   };
-  var pair, data, layer, layerKey, anims, counter, newBtn, party;
+  var pair, data, layer, layerKey, anims, counter, newBtn, party, menu, head, bottom;
+  var area = { top: 0, bottom: 0 }; /* the blanket between the title and the bottom labels */
 
   function radius() { return B.clamp(Math.min(B.w * .2, B.h * .18), 44, 130); }
   function bounds() {
     var r = pair ? pair.r : radius();
-    return { x0: r * .85 + B.insets.left, x1: B.w - r * .85 - B.insets.right, y0: B.top + r * 1.12, y1: B.h - r * 1.05 - B.insets.bottom - 8 };
+    return { x0: r * .85 + B.insets.left, x1: B.w - r * .85 - B.insets.right, y0: area.top + r * 1.05, y1: area.bottom - r };
+  }
+  function measure() {
+    var h = head.getBoundingClientRect();
+    area.top = h.height ? h.bottom : B.top; /* no title on short landscape screens */
+    area.bottom = bottom.getBoundingClientRect().top - 4;
   }
   function load() {
     var d = B.store.get('clac', null);
@@ -52,7 +58,7 @@
     var tries = [[s, true], [s * .75, true], [s * .75, false], [s * .55, false]];
     for (var k = 0; k < tries.length; k++) {
       var sz = tries[k][0], bodies = tries[k][1];
-      var x0 = sz * 1.2 + 4, x1 = B.w - sz * 1.2 - 4, y0 = B.top + sz, y1 = B.h - B.insets.bottom - 70 - sz;
+      var x0 = sz * 1.2 + 4, x1 = B.w - sz * 1.2 - 4, y0 = area.top + sz, y1 = area.bottom - sz;
       for (var d = 0; d < Math.max(B.w, B.h); d += sz * .5) {
         var n = d ? Math.ceil(d / (sz * .3)) : 1, a0 = -Math.PI / 2;
         for (var i = 0; i < n; i++) {
@@ -64,12 +70,12 @@
         }
       }
     }
-    return { x: B.clamp(x, s, B.w - s), y: B.clamp(y, B.top + s, B.h - 80), s: s * .55 };
+    return { x: B.clamp(x, s, B.w - s), y: B.clamp(y, area.top + s, area.bottom - s), s: s * .55 };
   }
   function embroider(x, y, dist) {
     data.total++;
     if (data.total % PARTY === 0) { party.start(data.total / PARTY - 1); counter.classList.remove('fete'); void counter.offsetWidth; counter.classList.add('fete'); }
-    else if (data.total % REACT === 0) party.react(data.total / REACT - Math.floor(data.total / PARTY) - 1);
+    else party.react(data.total - 1, data.total % VOICE !== 0); /* a reaction each time, their voices only now and then */
     while (data.motifs.length >= FULL) unpick();
     var far = Math.min(1, dist / (pair.r * 6)), min = Math.min(B.w, B.h);
     var size = B.clamp(min * (.036 + far * .034), 11, 36);
@@ -92,7 +98,7 @@
   }
   function dragHint() {
     var bd = bounds(), a = pair.a, b = pair.b, o = a.x <= b.x ? a : b, s = -1;
-    return { from: { x: o.x, y: o.y + pair.r * .1 }, to: { x: B.clamp(o.x + s * pair.r * 1.1, 24, B.w - 24), y: B.clamp(o.y + pair.r * 1.2, bd.y0, B.h - 120) } };
+    return { from: { x: o.x, y: o.y + pair.r * .1 }, to: { x: B.clamp(o.x + s * pair.r * 1.1, 24, B.w - 24), y: B.clamp(o.y + pair.r * 1.2, bd.y0, area.bottom - 20) } };
   }
   function steps() {
     return [
@@ -102,13 +108,24 @@
     ];
   }
 
-  B.scene('clac', {
+  function middle() { pair.place(B.w / 2, (area.top + area.bottom) / 2); }
+
+  B.scene('home', {
     enter: function () {
       data = load(); anims = []; layerKey = '';
-      B.ui.topbar({ help: function () { if (!pair.joined && !pair.flight) pair.place(B.w / 2, B.h * .55); B.tuto.run('clac', steps(), true); } });
-      var bottom = B.ui.el('div', 'bottom');
-      counter = B.ui.label('', 'small', bottom); counter.setAttribute('role', 'status');
-      newBtn = B.ui.button('Nouvelle couverture', fresh, 'small', bottom);
+      var root = B.ui.el('main', 'home');
+      head = B.ui.el('header', '', null, root);
+      B.ui.el('h1', '', 'Boopies', head);
+      B.home.collection(root);
+      var tools = B.ui.el('div', 'tools', null, root);
+      B.ui.button('?', function () { menu.close(); if (!pair.joined && !pair.flight) middle(); B.tuto.run('clac', steps(), true); }, 'small help', tools).setAttribute('aria-label', 'Revoir le tutoriel');
+      B.ui.mute(tools);
+      bottom = B.ui.el('div', 'bottom', null, root);
+      var row = B.ui.el('div', 'row', null, bottom);
+      counter = B.ui.label('', 'small', row); counter.setAttribute('role', 'status');
+      newBtn = B.ui.button('Nouvelle couverture', fresh, 'small', row);
+      menu = B.home.menu(bottom);
+      count(); measure();
       pair = new B.Pair({
         r: radius(), bounds: bounds, who: B.collection.pair(),
         onClac: function (x, y, d) {
@@ -120,17 +137,18 @@
         onTap: function () { B.sound.squeak(); },
         onRelease: function () { /* step 2 ends on the clac that follows */ }
       });
-      pair.place(B.w / 2, B.h * .55);
+      middle();
       party = B.party(pair);
-      count();
       B.tuto.run('clac', steps());
       B.tuto.hint(dragHint);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (pair) B.resize(); });
     },
     resize: function () {
       if (!pair) return;
-      pair.resize(radius()); buildLayer();
+      measure(); pair.resize(radius()); if (pair.joined) middle();
+      buildLayer();
     },
-    exit: function () { pair = null; party = null; layer = null; anims = []; },
+    exit: function () { pair = null; party = null; layer = null; anims = []; menu = head = bottom = null; },
     update: function (dt) {
       pair.update(dt); party.update(dt);
       for (var i = anims.length - 1; i >= 0; i--) {
@@ -147,12 +165,12 @@
       anims.forEach(function (a) { drawMotif(ctx, a.m, Math.min(1, a.t / .6)); });
       party.draw(ctx);
     },
-    down: function (p) { party.stop(); pair.down(p); },
+    down: function (p) { menu.close(); party.stop(); pair.down(p); },
     move: function (p) { pair.move(p); },
     up: function (p) { pair.up(p); },
     state: function () {
       var s = B.pairState(pair);
-      s.motifs = data.motifs.length; s.total = data.total; s.color = COLORS[data.color]; s.tuto = B.tuto.step(); s.party = party.state();
+      s.motifs = data.motifs.length; s.total = data.total; s.color = COLORS[data.color]; s.tuto = B.tuto.step(); s.party = party.state(); s.menu = menu.isOpen();
       return s;
     }
   });

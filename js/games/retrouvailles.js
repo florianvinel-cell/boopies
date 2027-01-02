@@ -22,6 +22,13 @@
     { coton: [180, 225], caramel: [180, 590], buttons: [[180, 105, 24], [266, 160, 22], [262, 290, 22], [98, 290, 22], [94, 160, 22]], cushions: [[180, 345, 130, 30], [55, 455, 110, 32], [305, 455, 110, 32]], sliders: [[180, 515, 80, 30, 40, 0, 7]] }
   ];
 
+  /* size 1 = the field above; size .8 = a field 1/.8 times bigger, shown in the same place, so smaller Boopies */
+  function sizeOf(L) { return L.size || 1; }
+  function widthOf(L) { return Math.round(W / sizeOf(L)); }
+  function heightOf(L) { return Math.round(H / sizeOf(L)); }
+  /* the full drag, in field units: the same length under the finger whatever the size */
+  function pullOf(L) { return PULL / sizeOf(L); }
+
   function sliderAt(s, tick) {
     var a = Math.sin(tick * DT / s[6] * TAU);
     return [s[0] + s[4] * a, s[1] + s[5] * a, s[2], s[3]];
@@ -43,8 +50,8 @@
     st.x = qx + dx / d * min; st.y = qy + dy / d * min;
     return bounce(st, dx / d, dy / d, .8);
   }
-  function walls(st) {
-    var hit = false;
+  function walls(L, st) {
+    var hit = false, W = widthOf(L), H = heightOf(L);
     if (st.x < R) { st.x = R; hit = bounce(st, 1, 0, .78) || hit; }
     if (st.x > W - R) { st.x = W - R; hit = bounce(st, -1, 0, .78) || hit; }
     if (st.y < R) { st.y = R; hit = bounce(st, 0, 1, .78) || hit; }
@@ -62,7 +69,7 @@
     st.vx *= ns / sp; st.vy *= ns / sp;
     st.x += st.vx * DT; st.y += st.vy * DT;
     if (stuck) ev = 'velcro';
-    if (walls(st)) ev = 'wall';
+    if (walls(L, st)) ev = 'wall';
     var cs = L.cushions || none;
     for (i = 0; i < cs.length; i++) if (cushion(st, cs[i])) ev = 'cushion';
     var ss = L.sliders || none;
@@ -74,13 +81,13 @@
         var lively = st.kicks < 6;
         if (bounce(st, dx / d, dy / d, lively ? 1.08 : .7, lively ? 250 : 0)) { st.kicks++; ev = 'button'; } }
     }
-    walls(st);
+    walls(L, st);
     if (Math.hypot(st.x - L.coton[0], st.y - L.coton[1]) < MAGNET) return 'win';
     return ev;
   }
   /* pull: the drag vector from the finger back to where it started, in field units */
-  function launch(x, y, px, py, tick) {
-    var len = Math.hypot(px, py) || 1, v = Math.min(1, len / PULL) * VMAX;
+  function launch(x, y, px, py, tick, full) {
+    var len = Math.hypot(px, py) || 1, v = Math.min(1, len / (full || PULL)) * VMAX;
     return { x: x, y: y, vx: px / len * v, vy: py / len * v, tick: tick || 0, from: tick || 0, kicks: 0 };
   }
   function run(L, st, trace) {
@@ -91,7 +98,7 @@
     }
     return { win: ev === 'win', x: st.x, y: st.y, tick: st.tick, path: path, bounce: first };
   }
-  var Puzzle = { W: W, H: H, R: R, MAGNET: MAGNET, PULL: PULL, LEVELS: LEVELS, launch: launch, step: step, run: run, sliderAt: sliderAt };
+  var Puzzle = { W: W, H: H, R: R, MAGNET: MAGNET, PULL: PULL, LEVELS: LEVELS, widthOf: widthOf, heightOf: heightOf, pullOf: pullOf, launch: launch, step: step, run: run, sliderAt: sliderAt };
   root.BoopiesPuzzle = Puzzle;
 
   var B = root.B;
@@ -121,6 +128,7 @@
     coton.r = caramel.r = ART;
     coton.x = L.coton[0]; coton.y = L.coton[1]; caramel.x = L.caramel[0]; caramel.y = L.caramel[1];
     rest = { x: caramel.x, y: caramel.y };
+    layout();
     hud();
   }
   function hud() {
@@ -131,7 +139,7 @@
     countLbl.textContent = elans(launches);
   }
   function layout() {
-    var side = false, top = B.top, bottom = B.h - B.insets.bottom - 70;
+    var W = widthOf(L), H = heightOf(L), side = false, top = B.top, bottom = B.h - B.insets.bottom - 70;
     var s = Math.min((B.w - 12) / W, (bottom - top) / H);
     var tall = Math.min((B.w - 12) / W, (B.h - B.insets.top - B.insets.bottom - 16) / H);
     if ((B.w - W * tall) / 2 >= 160) { side = true; s = tall; top = B.insets.top + 8; bottom = B.h - B.insets.bottom - 8; }
@@ -206,6 +214,7 @@
     layerKey = [level, B.w, B.h, B.dpr].join();
     layer = layer || document.createElement('canvas');
     layer.width = Math.round(B.w * B.dpr); layer.height = Math.round(B.h * B.dpr);
+    var W = widthOf(L), H = heightOf(L);
     var c = layer.getContext('2d'); c.scale(B.dpr, B.dpr);
     B.fabric.draw(c, 'felt');
     c.translate(view.x, view.y); c.scale(view.s, view.s);
@@ -223,10 +232,10 @@
   function aimVector() {
     if (!aim) return null;
     var dx = (aim.x0 - aim.x) / view.s, dy = (aim.y0 - aim.y) / view.s;
-    return Math.hypot(dx, dy) < 18 ? null : { x: dx, y: dy };
+    return Math.hypot(dx, dy) < 18 / sizeOf(L) ? null : { x: dx, y: dy };
   }
   function shoot(v) {
-    st = launch(caramel.x, caramel.y, v.x, v.y, tick);
+    st = launch(caramel.x, caramel.y, v.x, v.y, tick, pullOf(L));
     moving = true; launches++; hud();
     caramel.sqv -= 3; caramel.feel('surprise', .5);
     B.sound.pop();
@@ -234,7 +243,7 @@
   }
   function capture() {
     moving = false; won = true; winT = 0;
-    var side = caramel.x >= coton.x ? 1 : -1, dx = B.JOIN.dx * ART;
+    var side = caramel.x >= coton.x ? 1 : -1, dx = B.JOIN.dx * ART, W = widthOf(L);
     if (coton.x + side * dx > W - 28 || coton.x + side * dx < 28) side = -side;
     pull = { x: caramel.x, y: caramel.y, tx: coton.x + side * dx, side: side };
     coton.feel('surprise', .6);
@@ -279,7 +288,7 @@
     /* leave the reunited pair in sight */
     var z = B.ui.root.lastChild.style;
     if (view.x >= 160) z.justifyContent = 'flex-end'; /* wide screen: beside the field */
-    else z.alignItems = coton.y < H / 2 ? 'flex-end' : 'flex-start';
+    else z.alignItems = coton.y < heightOf(L) / 2 ? 'flex-end' : 'flex-start';
   }
   function picker() {
     var d = data(), grid = document.createElement('div'), close;
@@ -320,7 +329,8 @@
     if (won || moving || panelOpen) return null;
     var dx = caramel.x - coton.x, dy = caramel.y - coton.y, d = Math.hypot(dx, dy) || 1;
     var from = screen(caramel.x, caramel.y);
-    var to = screen(B.clamp(caramel.x + dx / d * 105, 0, W), B.clamp(caramel.y + dy / d * 105, 0, H + 40));
+    var k = 105 / sizeOf(L);
+    var to = screen(B.clamp(caramel.x + dx / d * k, 0, widthOf(L)), B.clamp(caramel.y + dy / d * k, 0, heightOf(L) + 40 / sizeOf(L)));
     return { from: from, to: to };
   }
   function steps() {
@@ -365,7 +375,7 @@
       } else if (!won && L.sliders) {
         var push = { x: caramel.x, y: caramel.y, vx: 0, vy: 0 };
         L.sliders.forEach(function (s) { cushion(push, sliderAt(s, tick)); });
-        walls(push); caramel.x = push.x; caramel.y = push.y;
+        walls(L, push); caramel.x = push.x; caramel.y = push.y;
       }
       if (!moving && !won) caramel.rot *= .85;
       if (pull) {
@@ -403,7 +413,7 @@
       }
       var v = !moving && !won && aimVector();
       if (v) {
-        var res = run(L, launch(caramel.x, caramel.y, v.x, v.y, tick), true), path = res.path;
+        var res = run(L, launch(caramel.x, caramel.y, v.x, v.y, tick, pullOf(L)), true), path = res.path;
         var len = [0], i;
         for (i = 1; i < path.length; i++) len.push(len[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y));
         var show = len[len.length - 1] * .55;
@@ -420,7 +430,7 @@
         }
         ctx.globalAlpha = 1;
         /* the taut thread behind Caramel */
-        var m = Math.min(1, PULL / Math.hypot(v.x, v.y));
+        var m = Math.min(1, pullOf(L) / Math.hypot(v.x, v.y));
         B.fabric.stitch(ctx, [{ x: caramel.x, y: caramel.y }, { x: caramel.x - v.x * m * .7, y: caramel.y - v.y * m * .7 }], { color: '#F6A6B2', width: 3, dash: 7, gap: 5 });
       }
       coton.draw(ctx); caramel.draw(ctx);
@@ -435,7 +445,7 @@
       if (!aim || p.id !== aim.id) return;
       aim.x = p.x; aim.y = p.y;
       var v = aimVector();
-      if (v && Math.hypot(v.x, v.y) > 40) B.tuto.done(0);
+      if (v && Math.hypot(v.x, v.y) > 40 / sizeOf(L)) B.tuto.done(0);
     },
     up: function (p) {
       if (!aim || p.id !== aim.id) return;
